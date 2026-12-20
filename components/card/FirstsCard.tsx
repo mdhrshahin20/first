@@ -55,7 +55,7 @@ export function FirstsCard({ model, ratio, ref }: Props) {
               <div className="fc-avatar-pic">
                 {model.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={model.photo} alt="" crossOrigin="anonymous" />
+                  <img src={model.photo} alt={model.name} crossOrigin="anonymous" />
                 ) : (
                   <span className="fc-avatar-emoji">{model.avatarEmoji}</span>
                 )}

@@ -6,9 +6,9 @@ Caveat: production behaviour (caching headers, the live domain, what Facebook or
 
 ## Status log
 
-Last updated: 2026-12-21 (Medium performance issues #12 to #15 fixed). Decision on the logo: keep the current lime tilted "1st" tile and use it everywhere. The app URL is now `firsts.softrly.com`.
+Last updated: 2026-12-21 (accessibility and headers: #16 and #18 fixed, #17 closed). Decision on the logo: keep the current lime tilted "1st" tile and use it everywhere. The app URL is now `firsts.softrly.com`.
 
-All critical issues (#1 to #5), all High issues (#6 to #11) and all Medium performance issues (#12 to #15) are done. #16 to #20 are untouched.
+All critical issues (#1 to #5), all High issues (#6 to #11), all Medium performance issues (#12 to #15) and the Medium accessibility issues (#16 to #18) are done or closed. #19 and #20 are untouched.
 
 | # | Status | Notes |
 |---|---|---|
@@ -27,7 +27,12 @@ All critical issues (#1 to #5), all High issues (#6 to #11) and all Medium perfo
 | 13 | Done | The ten theme cards on the landing page are now mounted only when they come within 600px of the viewport (`lazy` prop on `CardFrame`). The page starts with 528 DOM nodes instead of 1145 and grows to 1145 as the visitor scrolls. The three hero cards stay eager. |
 | 14 | Done (no change needed) | Checked on a production build: the home, about, privacy and create pages are static and are sent with `Cache-Control: s-maxage=31536000`, so the `no-store` seen earlier was the dev server only. |
 | 15 | Done | The 14 textures were converted from JPEG to AVIF (quality 50): 2192 KB to 1471 KB, about 33% smaller. WebP was tried first and was larger than the JPEGs. Textures are now also sent with a one-week cache header. AVIF needs Safari 16.4 or newer (2023); older browsers would not show the texture themes' background. |
-| 16 to 20 | Open | Not started. |
+| 16 | Done | The card's profile photo now has the person's name as its alt text (`FirstsCard.tsx`), and so does the photo preview in the create wizard (`StepYou.tsx`, with a "Profile photo" fallback). The alt text is not drawn into exported images. |
+| 17 | Closed (no change) | Decided not to change the card markup. The card is a visual design that is exported as an image; the same facts (name, title, entries) are available as real text on the profile page, the page title, the description and the structured data, which are what assistive tools and crawlers read. |
+| 18 | Done | Security headers on every response (`next.config.ts`): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microphone, geolocation, payment and USB off), `Strict-Transport-Security` (one year, subdomains included) and a limited `Content-Security-Policy` (`frame-ancestors 'none'`, `base-uri`, `form-action` and `object-src`). A full `script-src` policy was left out on purpose: Next's inline scripts need per-request nonces, and a wrong policy would break the app. Add it later as its own task. |
+| 19 to 20 | Open | Not started. |
+
+Files changed for the accessibility and headers fixes: `components/card/FirstsCard.tsx`, `components/create/StepYou.tsx` and `next.config.ts`.
 
 Files added or changed for the performance fixes: `app/layout.tsx`, `components/card/card-fonts.ts`, `components/card/FirstsCard.tsx`, `components/card/CardFrame.tsx`, `components/home/Home.tsx`, `components/card/card-x.css`, `public/textures/*.avif` (the `.jpg` files were removed) and `next.config.ts` (texture cache header; also corrected the font-tracing path to the renamed preview route `/p/[slug]/og`).
 
@@ -71,9 +76,9 @@ Files added or changed for the logo rollout: `lib/brand.tsx`, `app/icon.tsx`, `a
 
 | # | Finding | Suggested fix |
 |---|---|---|
-| 16 | Card images and avatars use `alt=""` (`FirstsCard.tsx`, `StepYou.tsx`). That is fine for decoration, but the profile photo is meaningful content. | Give the card's `<img>` a text alternative such as the person's name. |
-| 17 | The card's content is plain divs, with no semantic headings or lists. | Low priority. The card is visual and exported as an image. |
-| 18 | There are no security headers (`CSP`, `X-Frame-Options`, `Referrer-Policy` and similar). | Add them in `next.config.ts`. `poweredByHeader` is already off. |
+| 16 | **[Done]** Card images and avatars use `alt=""` (`FirstsCard.tsx`, `StepYou.tsx`). That is fine for decoration, but the profile photo is meaningful content. | Give the card's `<img>` a text alternative such as the person's name. |
+| 17 | **[Closed, no change]** The card's content is plain divs, with no semantic headings or lists. | Low priority. The card is visual and exported as an image. |
+| 18 | **[Done]** There are no security headers (`CSP`, `X-Frame-Options`, `Referrer-Policy` and similar). | Add them in `next.config.ts`. `poweredByHeader` is already off. |
 | 19 | `data/profiles.json` stores profiles in a flat file, and `data/` is untracked. | Fine for a prototype. It won't survive serverless hosting and won't scale. Plan a real database before launch. |
 | 20 | The profile API has a rate limit of 20 creates per IP per hour, which is good. | None. The edit and delete routes were not reviewed in depth. |
 
@@ -89,7 +94,8 @@ Files added or changed for the logo rollout: `lib/brand.tsx`, `app/icon.tsx`, `a
 1. Done: #1 to #5.
 2. Done: #6 to #11.
 3. Done: #12 to #15 (performance).
-4. Next: #16 and #18 (accessibility and headers).
+4. Done: #16 and #18; #17 closed.
+5. Remaining: #19 and #20.
 
 Decision taken on #1: the preview is pre-rendered in the owner's browser from the real card and stored by the server. Embedding a Bengali font was ruled out because the image generator mis-shapes Bangla vowel signs and conjuncts (tested).
 

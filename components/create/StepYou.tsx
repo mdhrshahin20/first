@@ -33,7 +33,7 @@ export function StepYou({ profile, set, showError }: { profile: Profile; set: (p
         <span className="label">{t("you.photo")}</span>
         <div className="flex items-center gap-4">
           <div className="grid h-24 w-24 flex-none place-items-center overflow-hidden rounded-full border-[3px] border-ink bg-white text-5xl shadow-[4px_4px_0_#17120d]">
-            {profile.photo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={profile.photo} alt="" className="h-full w-full object-cover" /> : profile.avatarEmoji}
+            {profile.photo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={profile.photo} alt={profile.name.trim() || (profile.lang === "bn" ? "প্রোফাইল ছবি" : "Profile photo")} className="h-full w-full object-cover" /> : profile.avatarEmoji}
           </div>
           <div className="flex flex-col gap-2">
             <input ref={file} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
