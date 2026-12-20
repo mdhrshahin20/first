@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { buildCardModel } from "@/lib/card/model";
 import { SITE_HOST } from "@/lib/site";
+import { BrandLockup } from "@/lib/brand";
 import { store, toPublic } from "@/lib/store";
 import type { ThemeId } from "@/lib/schema";
 import { THEME_META } from "@/lib/card/themes";
@@ -59,7 +60,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
   const buildPlain = (emoji: boolean) => (
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 36, background: T.bg, color: T.ink, fontFamily: "Inter" }}>
-      <div style={{ display: "flex", fontFamily: "Bricolage", fontSize: 84, color: T.upper ? T.acc : T.ink, letterSpacing: 4 }}>FIRSTS.</div>
+      <BrandLockup tile={96} color={T.upper ? T.acc : T.ink} />
       {m && (
         <div style={{ display: "flex", width: 200, height: 200, borderRadius: 24, border: `6px solid ${T.acc}`, overflow: "hidden", alignItems: "center", justifyContent: "center", fontSize: 110 }}>
           {m.photo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={m.photo} width={200} height={200} alt="" style={{ objectFit: "cover" }} /> : emoji ? m.avatarEmoji : ""}
