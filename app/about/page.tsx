@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { L } from "@/components/ui/L";
+import { MadeBy } from "@/components/ui/MadeBy";
 import { Prose } from "@/components/ui/Prose";
 
 export const metadata: Metadata = { title: "আমাদের কথা" };
@@ -29,6 +30,7 @@ export default function About() {
           </ul>
         </>}
       />
+      <div className="border-t-[3px] border-ink/10 pt-6"><MadeBy /></div>
     </Prose>
   );
 }
