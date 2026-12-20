@@ -29,7 +29,7 @@ export type CardModel = {
   theme: ThemeId;
   lang: "en" | "bn";
   entries: CardEntry[];
-  /** e.g. firsts.app/p/ashik-4k2x — printed small on the card */
+  /** e.g. firsts.softrly.com/p/ashik-4k2x — printed small on the card */
   urlText: string;
   brand: string;
 };

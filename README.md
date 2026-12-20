@@ -16,8 +16,8 @@ Env (all optional):
 
 | Var | Default | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_HOST` | `firsts.app` | Host printed on the card |
-| `NEXT_PUBLIC_SITE_URL` | `https://firsts.app` | Base URL for Open Graph / share links |
+| `NEXT_PUBLIC_SITE_HOST` | `firsts.softrly.com` | Host printed on the card |
+| `NEXT_PUBLIC_SITE_URL` | `https://firsts.softrly.com` | Base URL for Open Graph / share links |
 | `FIRSTS_DATA_FILE` | `data/profiles.json` | JSON file used for storage |
 
 ## Stack

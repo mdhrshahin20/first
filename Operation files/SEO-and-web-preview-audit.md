@@ -6,9 +6,9 @@ Caveat: production behaviour (caching headers, the live domain, what Facebook or
 
 ## Status log
 
-Last updated: 2026-12-21 (critical issues #1, #2 and #5 fixed). Decision on the logo: keep the current lime tilted "1st" tile and use it everywhere.
+Last updated: 2026-12-21 (High issues #6 to #11 fixed). Decision on the logo: keep the current lime tilted "1st" tile and use it everywhere. The app URL is now `firsts.softrly.com`.
 
-All five critical issues (#1 to #5) are now done. #6 to #20 are untouched.
+All critical issues (#1 to #5) and all High issues (#6 to #11) are done. #12 to #20 are untouched.
 
 | # | Status | Notes |
 |---|---|---|
@@ -17,7 +17,15 @@ All five critical issues (#1 to #5) are now done. #6 to #20 are untouched.
 | 3 | Done | Favicon (`/icon`, 64px), Apple touch icon (`/apple-icon`, 180px) and PWA icons (`/pwa-icon/192`, `/pwa-icon/512`) are generated from the logo. A legacy `/favicon.ico` file is not provided; modern browsers use the PNG icon. |
 | 4 | Done | A default share image (`/opengraph-image`, 1200x630) with the logo lockup, tagline and call to action now covers the home, about and privacy pages. It uses English text because the image renderer can't shape Bangla. |
 | 5 | Done | Stored previews are sent with `Cache-Control: public, max-age=3600, stale-while-revalidate=86400` and are a plain file read (fast). Share links carry `?v=<updatedAt>` so an edited card gets a new URL and scrapers refresh. The generated fallback is cached for an hour in browsers and a day on CDNs, and the font files are read once instead of on every request. |
-| 6 to 20 | Open | Not started. |
+| 6 | Done | Every page now has a self-referencing canonical (layout default `./`, resolved per page). Profile pages set `/p/<slug>` explicitly. |
+| 7 | Done (single-URL approach) | Kept one URL for both languages, since the language switch happens in the browser. The site description is now Bangla plus English, `og:locale` is `bn_BD` with `en_US` as alternate (profiles use their own language), and the about and privacy descriptions are bilingual. The `<html lang>` stays `bn`. Separate `/en` routes with `hreflang` were not built; that is a larger change. |
+| 8 | Done | JSON-LD added: `WebSite` and `Organization` (with Softrly as parent) on every page, and `ProfilePage` with a `Person` name on public profiles. Only public data is included. |
+| 9 | Done | `og:url`, `og:image`, canonical, robots and sitemap all use `SITE_URL`, which now defaults to `https://firsts.softrly.com`. The localhost image host seen in the audit is gone. In production, do not set `NEXT_PUBLIC_SITE_URL` or `NEXT_PUBLIC_SITE_HOST` to anything else. |
+| 10 | Done | Added descriptions to about and privacy; home and create use the bilingual layout description. |
+| 11 | Done | A private profile now returns a real HTTP 404, with `noindex`, instead of a 200 "private" page. The 404 text now says the card may be deleted, made private, or mistyped. The old lock screen is gone, so a visitor can't tell a private card from a missing one. |
+| 12 to 20 | Open | Not started. |
+
+Files added or changed for the High fixes: `app/layout.tsx`, `app/about/page.tsx`, `app/privacy/page.tsx`, `app/p/[slug]/page.tsx`, `app/p/[slug]/not-found.tsx` and `components/seo/JsonLd.tsx`.
 
 Files added or changed for the critical fixes: `app/p/[slug]/og/route.tsx` (moved from `opengraph-image.tsx`), `app/p/[slug]/page.tsx`, `app/api/profiles/[slug]/preview/route.ts`, `lib/store.ts`, `components/card/exportCard.tsx`, `components/create/CreateWizard.tsx`, `app/robots.ts` and `app/sitemap.ts`. Previews are stored as files in `data/previews/` next to `profiles.json`.
 
@@ -37,12 +45,12 @@ Files added or changed for the logo rollout: `lib/brand.tsx`, `app/icon.tsx`, `a
 
 | # | Finding | Evidence | Suggested fix |
 |---|---|---|---|
-| 6 | No canonical URLs. | None on any page. | Add `alternates.canonical` in the layout and in each page's metadata. |
-| 7 | The page language is fixed to Bangla in the HTML. | `<html lang="bn">` is set on the server. The language switches only in the browser after load (`lib/i18n.tsx`). Description, titles and og tags are Bangla only. | English visitors and crawlers always see Bangla metadata. Options: keep one URL with a bilingual description, or add `/en` routes with `hreflang`. |
-| 8 | No structured data (JSON-LD). | None. | Add `Organization` or `WebSite` data for the site and `ProfilePage` data for public profiles. |
-| 9 | The `og:url` and `og:image` hosts are inconsistent. | `og:url` is `https://firsts.app/...` but `og:image` is `http://localhost:3000/...`. `SITE_URL` comes from `NEXT_PUBLIC_SITE_URL` and falls back to `firsts.app`. | In production, make sure `NEXT_PUBLIC_SITE_URL` is set to the real domain, or every preview points at the wrong host. |
-| 10 | Marketing pages have thin metadata. | `about` and `privacy` have a title but no description. Home uses the layout's default. | Add per-page descriptions. |
-| 11 | Private profiles return HTTP 200. | The page returns 200 with `noindex`. | Fine for privacy, but a 404 or 410 would be cleaner. Low priority. |
+| 6 | **[Done]** No canonical URLs. | None on any page. | Add `alternates.canonical` in the layout and in each page's metadata. |
+| 7 | **[Done]** The page language is fixed to Bangla in the HTML. | `<html lang="bn">` is set on the server. The language switches only in the browser after load (`lib/i18n.tsx`). Description, titles and og tags are Bangla only. | English visitors and crawlers always see Bangla metadata. Options: keep one URL with a bilingual description, or add `/en` routes with `hreflang`. |
+| 8 | **[Done]** No structured data (JSON-LD). | None. | Add `Organization` or `WebSite` data for the site and `ProfilePage` data for public profiles. |
+| 9 | **[Done]** The `og:url` and `og:image` hosts are inconsistent. | `og:url` is `https://firsts.softrly.com/...` but `og:image` is `http://localhost:3000/...`. `SITE_URL` comes from `NEXT_PUBLIC_SITE_URL` and falls back to `firsts.softrly.com`. | In production, make sure `NEXT_PUBLIC_SITE_URL` is set to the real domain, or every preview points at the wrong host. |
+| 10 | **[Done]** Marketing pages have thin metadata. | `about` and `privacy` have a title but no description. Home uses the layout's default. | Add per-page descriptions. |
+| 11 | **[Done]** Private profiles return HTTP 200. | The page returns 200 with `noindex`. | Fine for privacy, but a 404 or 410 would be cleaner. Low priority. |
 
 ## Medium: performance
 
@@ -73,8 +81,8 @@ Files added or changed for the logo rollout: `lib/brand.tsx`, `app/icon.tsx`, `a
 ## Suggested plan (pending approval)
 
 1. Done: #1 to #5.
-2. Then: #6 to #10 (canonicals, language handling, structured data, production URL setup, page descriptions).
-3. Then: #12, #13 and #15 (performance) and #16 and #18 (accessibility and headers).
+2. Done: #6 to #11.
+3. Next: #12, #13 and #15 (performance) and #16 and #18 (accessibility and headers).
 
 Decision taken on #1: the preview is pre-rendered in the owner's browser from the real card and stored by the server. Embedding a Bengali font was ruled out because the image generator mis-shapes Bangla vowel signs and conjuncts (tested).
 
