@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { renderSharePreview } from "@/components/card/exportCard";
 import { ArrowLeft, ArrowRight, Eye, X } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { LangToggle } from "@/components/ui/LangToggle";
@@ -67,12 +68,23 @@ export function CreateWizard() {
       const { slug, token } = await r.json();
       setMine({ slug, token });
       setD((x) => ({ ...x, saved: { slug, token }, savedJson: body }));
+      await uploadPreview(slug, token);
       return true;
     }
     const r = await fetch(`/api/profiles/${d.saved.slug}`, { method: "PUT", headers: { "Content-Type": "application/json", "x-edit-token": d.saved.token }, body });
     if (!r.ok) return false;
     setD((x) => ({ ...x, savedJson: body }));
+    await uploadPreview(d.saved.slug, d.saved.token);
     return true;
+  }
+  // Best effort: the link-preview image is rendered here (real card, Bangla-correct) and stored by the server.
+  // A failure never blocks saving; the server falls back to a generated preview.
+  async function uploadPreview(slug: string, token: string) {
+    if (eff.visibility !== "public") return;
+    try {
+      const blob = await renderSharePreview(buildCardModel(eff, slug, false));
+      await fetch(`/api/profiles/${slug}/preview`, { method: "PUT", headers: { "Content-Type": "image/jpeg", "x-edit-token": token }, body: blob });
+    } catch { /* keep going */ }
   }
   async function del() {
     if (!d.saved) return;

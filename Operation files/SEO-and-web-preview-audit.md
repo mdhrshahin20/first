@@ -6,27 +6,32 @@ Caveat: production behaviour (caching headers, the live domain, what Facebook or
 
 ## Status log
 
-Last updated: 2026-12-20 (logo and icon rollout). Decision on the logo: keep the current lime tilted "1st" tile and use it everywhere.
+Last updated: 2026-12-21 (critical issues #1, #2 and #5 fixed). Decision on the logo: keep the current lime tilted "1st" tile and use it everywhere.
+
+All five critical issues (#1 to #5) are now done. #6 to #20 are untouched.
 
 | # | Status | Notes |
 |---|---|---|
-| 1 | Partly done | The profile preview image now uses the real logo lockup. It still has no name or card for Bangla profiles. Open. |
-| 2 | Partly done | Web manifest added (`/manifest.webmanifest`). `robots.txt` and `sitemap.xml` are still missing. |
+| 1 | Done | Profile links now show the real card next to the name, in correct Bangla. The owner's browser renders a 1200x630 preview from the real card (html-to-image, which shapes Bangla correctly) when the profile is saved or edited, and uploads it to `PUT /api/profiles/[slug]/preview` (owner token required, JPEG only, 600 KB max). `/p/[slug]/og` serves it. If no stored image exists (older profiles, a failed upload), it falls back to the generated lockup preview, so nothing breaks. Older profiles get the real card the next time the owner saves. Private profiles never serve a stored preview. |
+| 2 | Done | `robots.txt` (allows all, blocks `/api/` and `/create`, points to the sitemap) and `sitemap.xml` (home, about, privacy) added, plus the manifest from the earlier rollout. Profile pages are deliberately left out of the sitemap so personal pages are not pushed into search indexes. |
 | 3 | Done | Favicon (`/icon`, 64px), Apple touch icon (`/apple-icon`, 180px) and PWA icons (`/pwa-icon/192`, `/pwa-icon/512`) are generated from the logo. A legacy `/favicon.ico` file is not provided; modern browsers use the PNG icon. |
 | 4 | Done | A default share image (`/opengraph-image`, 1200x630) with the logo lockup, tagline and call to action now covers the home, about and privacy pages. It uses English text because the image renderer can't shape Bangla. |
-| 5 to 20 | Open | Not started. |
+| 5 | Done | Stored previews are sent with `Cache-Control: public, max-age=3600, stale-while-revalidate=86400` and are a plain file read (fast). Share links carry `?v=<updatedAt>` so an edited card gets a new URL and scrapers refresh. The generated fallback is cached for an hour in browsers and a day on CDNs, and the font files are read once instead of on every request. |
+| 6 to 20 | Open | Not started. |
 
-Files added or changed for the rollout: `lib/brand.tsx`, `app/icon.tsx`, `app/apple-icon.tsx`, `app/pwa-icon/[size]/route.tsx`, `app/manifest.ts`, `app/opengraph-image.tsx`, `app/p/[slug]/opengraph-image.tsx` and `next.config.ts`.
+Files added or changed for the critical fixes: `app/p/[slug]/og/route.tsx` (moved from `opengraph-image.tsx`), `app/p/[slug]/page.tsx`, `app/api/profiles/[slug]/preview/route.ts`, `lib/store.ts`, `components/card/exportCard.tsx`, `components/create/CreateWizard.tsx`, `app/robots.ts` and `app/sitemap.ts`. Previews are stored as files in `data/previews/` next to `profiles.json`.
+
+Files added or changed for the logo rollout: `lib/brand.tsx`, `app/icon.tsx`, `app/apple-icon.tsx`, `app/pwa-icon/[size]/route.tsx`, `app/manifest.ts`, `app/opengraph-image.tsx`, `app/p/[slug]/opengraph-image.tsx` and `next.config.ts`.
 
 ## Critical: web previews and discoverability
 
 | # | Finding | Evidence | Impact |
 |---|---|---|---|
-| 1 | **[Partly done: logo added, name and card still missing]** The share preview image has no name or card for Bangla profiles. | `/p/<slug>/opengraph-image` returns a "plain" fallback for Bangla: the FIRSTS wordmark, an emoji and a URL. | Most links will be shared with a bland preview that doesn't show the person or the card design. This is the biggest weakness. |
-| 2 | **[Partly done: manifest added]** No `robots.txt`, `sitemap.xml` or web manifest. | All three return 404. | Crawlers get no guidance. Public profiles are only found through links. The site can't be installed as a PWA. |
+| 1 | **[Done]** The share preview image has no name or card for Bangla profiles. | `/p/<slug>/opengraph-image` returns a "plain" fallback for Bangla: the FIRSTS wordmark, an emoji and a URL. | Most links will be shared with a bland preview that doesn't show the person or the card design. This is the biggest weakness. |
+| 2 | **[Done]** No `robots.txt`, `sitemap.xml` or web manifest. | All three return 404. | Crawlers get no guidance. Public profiles are only found through links. The site can't be installed as a PWA. |
 | 3 | **[Done]** No favicon or app icons. | No `favicon.ico`, `icon` or `apple-icon` anywhere. | Browser tabs and bookmarks show the generic icon. There is no home-screen icon. |
 | 4 | **[Done]** The home, about and privacy pages have no preview image. | `twitter:card=summary_large_image` and `og:*` are set, but there is no `og:image` or `twitter:image`. | Sharing the site's own link shows no image. The large-image card has nothing to show. |
-| 5 | Profile preview images are slow and not cached. | The route is `force-dynamic` on `nodejs`. A cold request took 3.6s. | Facebook and WhatsApp scrapers have short timeouts, so previews may be missing on first share. |
+| 5 | **[Done]** Profile preview images are slow and not cached. | The route is `force-dynamic` on `nodejs`. A cold request took 3.6s. | Facebook and WhatsApp scrapers have short timeouts, so previews may be missing on first share. |
 
 ## High: SEO fundamentals
 
@@ -67,8 +72,10 @@ Files added or changed for the rollout: `lib/brand.tsx`, `app/icon.tsx`, `app/ap
 
 ## Suggested plan (pending approval)
 
-1. Fix first: #1 (a real preview image with the name and card), #2 (robots and sitemap; the manifest is done), #5 (cache the preview image). #3 and #4 are done.
+1. Done: #1 to #5.
 2. Then: #6 to #10 (canonicals, language handling, structured data, production URL setup, page descriptions).
 3. Then: #12, #13 and #15 (performance) and #16 and #18 (accessibility and headers).
 
-Open decision on #1: Bangla text can't be drawn by the current preview image generator. The fix is to render the preview from the real card design, either by embedding a Bengali font or by pre-rendering the card to an image when a profile is saved. Pre-rendering is more work but would show the actual theme.
+Decision taken on #1: the preview is pre-rendered in the owner's browser from the real card and stored by the server. Embedding a Bengali font was ruled out because the image generator mis-shapes Bangla vowel signs and conjuncts (tested).
+
+Known limits: profiles saved before this change keep the generated fallback until their owner saves again. On hosts with a read-only or ephemeral disk, `data/previews/` needs the same persistent storage as `data/profiles.json`.
