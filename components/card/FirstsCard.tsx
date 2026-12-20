@@ -2,7 +2,9 @@ import type { CSSProperties, Ref } from "react";
 import { computeLayout, type EntryLayout } from "@/lib/card/layout";
 import { RATIO_SIZE, type CardEntry, type CardModel } from "@/lib/card/model";
 import type { Ratio } from "@/lib/schema";
+import { THEME_META, isLegacyTheme } from "@/lib/card/themes";
 import "./card.css";
+import "./card-x.css";
 
 type Props = { model: CardModel; ratio: Ratio; ref?: Ref<HTMLDivElement> };
 
@@ -19,21 +21,24 @@ export function FirstsCard({ model, ratio, ref }: Props) {
   const L = computeLayout(model.entries, ratio, model.theme, model.name, model.title, model.tagline);
   const firstName = model.name.split(/\s+/)[0];
   const count = model.entries.length;
+  const isNew = !isLegacyTheme(model.theme);
+  const countText = model.lang === "bn" ? `${bnDigits(String(count))}টি ফার্স্ট` : `${count} ${count === 1 ? "FIRST" : "FIRSTS"}`;
+  const newCls = isNew ? `fc-x fc-fam-${THEME_META[model.theme].fam}${model.theme.startsWith("tx-") ? " fc-tx" : ""} ` : "";
 
   return (
     <div
       ref={ref}
-      className={`fc fc-${model.theme} fc-${size.key} fc-m-${L.mode} fc-c${L.cols} ${model.lang === "bn" ? "fc-bn" : ""}`}
+      className={`fc fc-${model.theme} ${newCls}fc-${size.key} fc-m-${L.mode} fc-c${L.cols} ${model.lang === "bn" ? "fc-bn" : ""}`}
       style={css({ width: size.w, height: size.h, "--ls": `${L.labelSize}px`, "--ss": `${L.storySize}px`, "--tg": `${L.taglineSize}px` })}
     >
-      <Decor theme={model.theme} />
+      <Decor theme={model.theme} count={model.lang === "bn" ? bnDigits(String(count)) : String(count)} />
 
       <div className="fc-inner">
         <header className="fc-head">
           <div className="fc-top">
             <span className="fc-brand">{model.brand}</span>
             <span className="fc-top-r">
-              {model.theme === "idcard"
+              {isNew ? countText : model.theme === "idcard"
                 ? model.lang === "bn" ? "পরিচয়পত্র" : "ID CARD"
                 : model.theme === "minimal"
                 ? model.lang === "bn" ? `${bnDigits(String(count))}টি ফার্স্ট` : `${count} ${count === 1 ? "FIRST" : "FIRSTS"}`
@@ -124,7 +129,15 @@ function Entry({ e, i, num, lay }: { e: CardEntry; i: number; num: string; lay: 
   );
 }
 
-function Decor({ theme }: { theme: CardModel["theme"] }) {
+function Decor({ theme, count }: { theme: CardModel["theme"]; count: string }) {
+  // New themes share three generic decor layers (+ a giant count); card-x.css decides what each one is per theme.
+  if (!isLegacyTheme(theme))
+    return (
+      <div className="fc-bg" aria-hidden>
+        <span className="fc-d1" /><span className="fc-d2" /><span className="fc-d3" />
+        <span className="fc-giant">{count}</span>
+      </div>
+    );
   if (theme === "midnight")
     return (
       <div className="fc-bg" aria-hidden>

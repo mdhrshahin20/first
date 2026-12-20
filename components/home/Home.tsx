@@ -9,10 +9,12 @@ import { CATALOG } from "@/lib/catalog";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { sampleFor } from "@/lib/samples";
 import type { ThemeId } from "@/lib/schema";
+import type { LegacyTheme } from "@/lib/card/themes";
 
 const cardFor = (t: ThemeId, locale: Locale) => buildCardModel(sampleFor(t, locale), t === "idcard" ? "tahmid-4k2x" : null);
 
-const THEME_CAPTION: Record<ThemeId, { name: string; line: string; bn: string }> = {
+// the home page showcases the five signature themes; the rest live in the theme picker
+const THEME_CAPTION: Record<LegacyTheme, { name: string; line: string; bn: string }> = {
   idcard: { name: "ID Card", line: "plain and easy to read", bn: "সাদামাটা, সহজে পড়া যায়" },
   midnight: { name: "Midnight", line: "dark, premium, loud", bn: "ডার্ক, প্রিমিয়াম, বোল্ড" },
   retro: { name: "Retro Memories", line: "a scrapbook from your childhood", bn: "ছোটবেলার স্ক্র্যাপবুক" },
@@ -110,7 +112,7 @@ export function Home() {
         <h2 className="font-display text-4xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">{t("themes.title")}</h2>
         <p className="mt-4 max-w-xl text-lg font-medium text-ink/75">{t("themes.sub")}</p>
         <div className="-mx-4 mt-12 flex snap-x gap-6 overflow-x-auto px-4 pb-6 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0">
-          {(Object.keys(THEME_CAPTION) as ThemeId[]).map((th, i) => (
+          {(Object.keys(THEME_CAPTION) as LegacyTheme[]).map((th, i) => (
             <figure key={th} className="w-[68%] flex-none snap-center transition hover:-translate-y-2 sm:w-[44%] md:w-auto" style={{ rotate: `${[0, 1, -0.8, 1.4, -1][i]}deg` }}>
               <CardFrame model={model(th)} ratio="4:5" className="rounded-2xl ring-[3px] ring-ink shadow-[7px_7px_0_#17120d]" />
               <figcaption className="mt-4"><span className="font-display text-xl font-extrabold">{locale === "bn" && th === "idcard" ? "আইডি কার্ড" : THEME_CAPTION[th].name}</span><br /><span className="hand text-xl text-ink/70">{locale === "bn" ? THEME_CAPTION[th].bn : THEME_CAPTION[th].line}</span></figcaption>

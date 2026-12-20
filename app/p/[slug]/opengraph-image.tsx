@@ -5,6 +5,7 @@ import { buildCardModel } from "@/lib/card/model";
 import { SITE_HOST } from "@/lib/site";
 import { store, toPublic } from "@/lib/store";
 import type { ThemeId } from "@/lib/schema";
+import { THEME_META } from "@/lib/card/themes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,13 +17,16 @@ const FONT_DIR = path.join(process.cwd(), "node_modules/@fontsource");
 const font = (pkg: string, file: string) => readFile(path.join(FONT_DIR, pkg, "files", file));
 
 type Theme = { bg: string; ink: string; mut: string; acc: string; accInk: string; line: string; disp: string; dispW: 400 | 700 | 800; upper: boolean };
-const THEMES: Record<ThemeId, Theme> = {
+const LEGACY: Partial<Record<ThemeId, Theme>> = {
   idcard: { bg: "#ffffff", ink: "#111827", mut: "#4b5563", acc: "#14427a", accInk: "#ffffff", line: "#d3d8df", disp: "Bricolage", dispW: 800, upper: false },
   midnight: { bg: "#0b0b0e", ink: "#f5f1e8", mut: "#a29d92", acc: "#d5ff3f", accInk: "#0b0b0e", line: "rgba(245,241,232,0.18)", disp: "Anton", dispW: 400, upper: true },
   retro: { bg: "#eddfc2", ink: "#2b1c12", mut: "#7a5c43", acc: "#e7b23b", accInk: "#2b1c12", line: "rgba(43,28,18,0.22)", disp: "Fraunces", dispW: 700, upper: false },
   playful: { bg: "#ffd84a", ink: "#14110f", mut: "#14110f", acc: "#ff86b5", accInk: "#14110f", line: "#14110f", disp: "Bricolage", dispW: 800, upper: false },
   minimal: { bg: "#f5f2ea", ink: "#121212", mut: "#7a756a", acc: "#e2401f", accInk: "#ffffff", line: "rgba(18,18,18,0.35)", disp: "Fraunces", dispW: 700, upper: false },
 };
+
+// the original five keep their hand-tuned preview; newer themes use the palette from THEME_META
+const themeFor = (id: ThemeId): Theme => LEGACY[id] ?? { ...THEME_META[id].og, disp: "Bricolage", dispW: 800, upper: false };
 
 const stripEmoji = (s: string) => s.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").trim();
 
@@ -31,7 +35,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const row = await store.get(slug);
   const isPublic = !!row && row.profile.visibility === "public";
   const m = isPublic ? buildCardModel(toPublic(row!.profile), slug) : null;
-  const T = THEMES[m?.theme ?? "idcard"];
+  const T = themeFor(m?.theme ?? "idcard");
 
   const [anton, fraunces, bricolage, inter, bengali] = await Promise.all([
     font("anton", "anton-latin-400-normal.woff"),

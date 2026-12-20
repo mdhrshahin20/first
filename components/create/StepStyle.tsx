@@ -7,14 +7,8 @@ import { useI18n } from "@/lib/i18n";
 import { THEMES, type Profile, type ThemeId } from "@/lib/schema";
 import { TAGLINES } from "@/lib/taglines";
 import { TITLES, getTitle, suggestTitles } from "@/lib/titles";
+import { THEME_GROUPS, THEME_META, type ThemeGroup } from "@/lib/card/themes";
 
-const THEME_NAME: Record<ThemeId, { en: string; bn: string }> = {
-  idcard: { en: "ID Card", bn: "আইডি কার্ড" },
-  midnight: { en: "Midnight", bn: "মিডনাইট" },
-  retro: { en: "Retro Memories", bn: "রেট্রো মেমোরিজ" },
-  playful: { en: "Playful", bn: "প্লেফুল" },
-  minimal: { en: "Minimal", bn: "মিনিমাল" },
-};
 
 type Props = {
   profile: Profile; effective: Profile; autoTitle: boolean;
@@ -24,6 +18,9 @@ type Props = {
 export function StepStyle({ profile, effective, autoTitle, set, setAutoTitle }: Props) {
   const { t, locale } = useI18n();
   const [showAll, setShowAll] = useState(false);
+  // 30+ themes are split into groups so only one group's previews are rendered at a time
+  const [group, setGroup] = useState<ThemeGroup>(THEME_META[profile.theme].group);
+  const groupThemes = THEMES.filter((th) => THEME_META[th].group === group);
 
   const shown = profile.entries.filter((e) => e.show && (e.answer || e.year));
   const suggestions = useMemo(() => suggestTitles(shown).slice(0, 3), [shown]);
@@ -47,14 +44,23 @@ export function StepStyle({ profile, effective, autoTitle, set, setAutoTitle }: 
 
       <section>
         <span className="label">{t("style.theme")}</span>
+        <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={t("style.theme")}>
+          {THEME_GROUPS.map((g) => (
+            <button key={g.id} type="button" aria-pressed={group === g.id} onClick={() => setGroup(g.id)}
+              className={`rounded-full border-[3px] border-ink px-3.5 py-1.5 text-sm font-extrabold transition active:scale-95 ${group === g.id ? "bg-ink text-white" : "bg-white hover:bg-sun"}`}>
+              {g[locale]}
+              {THEME_META[profile.theme].group === g.id && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-lime align-middle" aria-hidden />}
+            </button>
+          ))}
+        </div>
         <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
-          {THEMES.map((th) => {
+          {groupThemes.map((th) => {
             const on = profile.theme === th;
             return (
               <button key={th} type="button" onClick={() => set({ theme: th })} aria-pressed={on}
                 className={`group w-[42%] flex-none snap-start rounded-2xl border-[3px] border-ink p-1.5 text-left transition active:scale-95 sm:w-auto ${on ? "bg-sun shadow-[4px_4px_0_#17120d]" : "bg-white hover:-translate-y-0.5"}`}>
                 <CardFrame model={buildCardModel({ ...effective, theme: th }, null, true)} ratio="4:5" className="rounded-xl ring-2 ring-ink" />
-                <span className="mt-1.5 flex items-center justify-between px-1 font-display text-sm font-extrabold">{THEME_NAME[th][locale]}{on && <Check size={16} strokeWidth={3} />}</span>
+                <span className="mt-1.5 flex items-center justify-between px-1 font-display text-sm font-extrabold">{THEME_META[th][locale]}{on && <Check size={16} strokeWidth={3} />}</span>
               </button>
             );
           })}

@@ -36,6 +36,7 @@ export function sampleFor(theme: ThemeId, lang: Lang): Profile {
       return { ...base, name: t("রাফিউল ইসলাম", "Rafiul Islam"), avatarEmoji: "🔥", titleId: "career-machine", tagline: tag(2),
         entries: [ph("salary", { answer: t("৳৫,০০০", "৳5,000"), year: t("২০১৮", "2018") }), ph("job"), ph("bike"), ph("business"), ph("online")] };
     case "minimal":
+    default:
       return { ...base, name: t("মিম চৌধুরী", "Mim Chowdhury"), avatarEmoji: "🌙", titleId: "dreamer", tagline: tag(3),
         entries: [
           ph("travel", { answer: t("সিলেটের চা বাগান", "Sylhet tea gardens"), year: t("২০১৭", "2017"), story: t("বৃষ্টি, চা, আর কোনো আফসোস নেই।", "Rain, cha, and zero regrets.") }),
