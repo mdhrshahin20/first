@@ -6,9 +6,9 @@ Caveat: production behaviour (caching headers, the live domain, what Facebook or
 
 ## Status log
 
-Last updated: 2026-12-21 (High issues #6 to #11 fixed). Decision on the logo: keep the current lime tilted "1st" tile and use it everywhere. The app URL is now `firsts.softrly.com`.
+Last updated: 2026-12-21 (Medium performance issues #12 to #15 fixed). Decision on the logo: keep the current lime tilted "1st" tile and use it everywhere. The app URL is now `firsts.softrly.com`.
 
-All critical issues (#1 to #5) and all High issues (#6 to #11) are done. #12 to #20 are untouched.
+All critical issues (#1 to #5), all High issues (#6 to #11) and all Medium performance issues (#12 to #15) are done. #16 to #20 are untouched.
 
 | # | Status | Notes |
 |---|---|---|
@@ -23,7 +23,13 @@ All critical issues (#1 to #5) and all High issues (#6 to #11) are done. #12 to 
 | 9 | Done | `og:url`, `og:image`, canonical, robots and sitemap all use `SITE_URL`, which now defaults to `https://firsts.softrly.com`. The localhost image host seen in the audit is gone. In production, do not set `NEXT_PUBLIC_SITE_URL` or `NEXT_PUBLIC_SITE_HOST` to anything else. |
 | 10 | Done | Added descriptions to about and privacy; home and create use the bilingual layout description. |
 | 11 | Done | A private profile now returns a real HTTP 404, with `noindex`, instead of a 200 "private" page. The 404 text now says the card may be deleted, made private, or mistyped. The old lock screen is gone, so a visitor can't tell a private card from a missing one. |
-| 12 to 20 | Open | Not started. |
+| 12 | Done | Fonts only cards use (Anton, Fraunces, Space Mono, Inter italic) moved out of the root layout into `components/card/card-fonts.ts`, imported by the card component. Pages with no cards (about, privacy) now ship 11 `@font-face` rules instead of 21. Font files were already fetched only when used, so the saving is CSS size and parse time on those pages; the landing, create and profile pages still load the fonts their cards use. Caveat stays in the layout because the about and privacy kicker text uses it. |
+| 13 | Done | The ten theme cards on the landing page are now mounted only when they come within 600px of the viewport (`lazy` prop on `CardFrame`). The page starts with 528 DOM nodes instead of 1145 and grows to 1145 as the visitor scrolls. The three hero cards stay eager. |
+| 14 | Done (no change needed) | Checked on a production build: the home, about, privacy and create pages are static and are sent with `Cache-Control: s-maxage=31536000`, so the `no-store` seen earlier was the dev server only. |
+| 15 | Done | The 14 textures were converted from JPEG to AVIF (quality 50): 2192 KB to 1471 KB, about 33% smaller. WebP was tried first and was larger than the JPEGs. Textures are now also sent with a one-week cache header. AVIF needs Safari 16.4 or newer (2023); older browsers would not show the texture themes' background. |
+| 16 to 20 | Open | Not started. |
+
+Files added or changed for the performance fixes: `app/layout.tsx`, `components/card/card-fonts.ts`, `components/card/FirstsCard.tsx`, `components/card/CardFrame.tsx`, `components/home/Home.tsx`, `components/card/card-x.css`, `public/textures/*.avif` (the `.jpg` files were removed) and `next.config.ts` (texture cache header; also corrected the font-tracing path to the renamed preview route `/p/[slug]/og`).
 
 Files added or changed for the High fixes: `app/layout.tsx`, `app/about/page.tsx`, `app/privacy/page.tsx`, `app/p/[slug]/page.tsx`, `app/p/[slug]/not-found.tsx` and `components/seo/JsonLd.tsx`.
 
@@ -56,10 +62,10 @@ Files added or changed for the logo rollout: `lib/brand.tsx`, `app/icon.tsx`, `a
 
 | # | Finding | Suggested fix |
 |---|---|---|
-| 12 | The root layout imports 22 font CSS files: Inter x8, Fraunces x7, Caveat, Space Mono, Anton, Bricolage and Noto Bengali. Every page downloads them. | Load only the weights each page needs. Move the card-only fonts, such as Space Mono for Blueprint, to the card and create routes. |
-| 13 | The landing page renders 13 full 1080px card DOMs at once: three in the hero and ten in the themes section. | Render the showcase cards lazily, or use pre-rendered preview images for the below-the-fold cards. |
-| 14 | The home page response had `Cache-Control: no-store`. This may only be the dev server. | Check it on the production build. |
-| 15 | The texture images total 2.2 MB across 14 files. They load only when a texture theme is used, but they ship as JPEG. | Convert to WebP or AVIF to save roughly a third to a half. |
+| 12 | **[Done]** The root layout imports 22 font CSS files: Inter x8, Fraunces x7, Caveat, Space Mono, Anton, Bricolage and Noto Bengali. Every page downloads them. | Load only the weights each page needs. Move the card-only fonts, such as Space Mono for Blueprint, to the card and create routes. |
+| 13 | **[Done]** The landing page renders 13 full 1080px card DOMs at once: three in the hero and ten in the themes section. | Render the showcase cards lazily, or use pre-rendered preview images for the below-the-fold cards. |
+| 14 | **[Done]** The home page response had `Cache-Control: no-store`. This may only be the dev server. | Check it on the production build. |
+| 15 | **[Done]** The texture images total 2.2 MB across 14 files. They load only when a texture theme is used, but they ship as JPEG. | Convert to WebP or AVIF to save roughly a third to a half. |
 
 ## Medium: accessibility and other issues
 
@@ -82,7 +88,8 @@ Files added or changed for the logo rollout: `lib/brand.tsx`, `app/icon.tsx`, `a
 
 1. Done: #1 to #5.
 2. Done: #6 to #11.
-3. Next: #12, #13 and #15 (performance) and #16 and #18 (accessibility and headers).
+3. Done: #12 to #15 (performance).
+4. Next: #16 and #18 (accessibility and headers).
 
 Decision taken on #1: the preview is pre-rendered in the owner's browser from the real card and stored by the server. Embedding a Bengali font was ruled out because the image generator mis-shapes Bangla vowel signs and conjuncts (tested).
 

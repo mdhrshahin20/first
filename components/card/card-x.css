@@ -279,21 +279,21 @@
 .fc-fam-panel .fc-e:first-child, .fc-fam-panel.fc-m-grid .fc-e:nth-child(2) { border-top-color: var(--line); }
 .fc-fam-panel .fc-mark { border-top-color: var(--line); }
 
-.fc-tx-plaid { --tex: url("/textures/tx-plaid.jpg"); --bg: #6b4a3a; --pnl: #f4ead8; --ink: #3b2a1e; --mut: #8a6b52; --acc: #8a4b2a; --line: #e0d0b8; --rad: 8px; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
-.fc-tx-redcheck { --tex: url("/textures/tx-redcheck.jpg"); --bg: #a82a2a; --pnl: #fffaf0; --ink: #5a1414; --mut: #a06060; --acc: #b3262b; --line: #f0d6d0; --rad: 30px; }
-.fc-tx-bluecheck { --tex: url("/textures/tx-bluecheck.jpg"); --bg: #8fa9c4; --pnl: #ffffff; --ink: #1f3a56; --mut: #6f8ba8; --acc: #5b87b3; --line: #dbe6f2; --rad: 38px; }
-.fc-tx-floral { --tex: url("/textures/tx-floral.jpg"); --bg: #e8b84a; --pnl: #fffaf0; --ink: #4a3517; --mut: #9a7a50; --acc: #c26a1a; --line: #ecdcc0; --rad: 44px; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
-.fc-tx-bamboo { --tex: url("/textures/tx-bamboo.jpg"); --bg: #4f6b24; --pnl: #f1ecd9; --ink: #26331a; --mut: #76805e; --acc: #5b7a2a; --line: #d9d6bd; --rad: 6px; --pr: 10px; }
-.fc-tx-quilt { --tex: url("/textures/tx-quilt.jpg"); --bg: #7a2a2a; --pnl: #f6eede; --ink: #2c2018; --mut: #85705c; --acc: #a3262a; --line: #e3d5bd; --rad: 4px; --pr: 8px; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
-.fc-tx-books { --tex: url("/textures/tx-books.jpg"); --bg: #3a2a24; --pnl: #f3e7cc; --ink: #2b2018; --mut: #7f6c55; --acc: #b5452a; --line: #dccaa6; --rad: 10px; --pr: 8px; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
-.fc-tx-greenplaid { --tex: url("/textures/tx-greenplaid.jpg"); --bg: #5a6e34; --pnl: #f4efd8; --ink: #25351a; --mut: #76805e; --acc: #5a7a2e; --line: #dcd7b8; --rad: 20px; }
+.fc-tx-plaid { --tex: url("/textures/tx-plaid.avif"); --bg: #6b4a3a; --pnl: #f4ead8; --ink: #3b2a1e; --mut: #8a6b52; --acc: #8a4b2a; --line: #e0d0b8; --rad: 8px; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
+.fc-tx-redcheck { --tex: url("/textures/tx-redcheck.avif"); --bg: #a82a2a; --pnl: #fffaf0; --ink: #5a1414; --mut: #a06060; --acc: #b3262b; --line: #f0d6d0; --rad: 30px; }
+.fc-tx-bluecheck { --tex: url("/textures/tx-bluecheck.avif"); --bg: #8fa9c4; --pnl: #ffffff; --ink: #1f3a56; --mut: #6f8ba8; --acc: #5b87b3; --line: #dbe6f2; --rad: 38px; }
+.fc-tx-floral { --tex: url("/textures/tx-floral.avif"); --bg: #e8b84a; --pnl: #fffaf0; --ink: #4a3517; --mut: #9a7a50; --acc: #c26a1a; --line: #ecdcc0; --rad: 44px; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
+.fc-tx-bamboo { --tex: url("/textures/tx-bamboo.avif"); --bg: #4f6b24; --pnl: #f1ecd9; --ink: #26331a; --mut: #76805e; --acc: #5b7a2a; --line: #d9d6bd; --rad: 6px; --pr: 10px; }
+.fc-tx-quilt { --tex: url("/textures/tx-quilt.avif"); --bg: #7a2a2a; --pnl: #f6eede; --ink: #2c2018; --mut: #85705c; --acc: #a3262a; --line: #e3d5bd; --rad: 4px; --pr: 8px; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
+.fc-tx-books { --tex: url("/textures/tx-books.avif"); --bg: #3a2a24; --pnl: #f3e7cc; --ink: #2b2018; --mut: #7f6c55; --acc: #b5452a; --line: #dccaa6; --rad: 10px; --pr: 8px; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
+.fc-tx-greenplaid { --tex: url("/textures/tx-greenplaid.avif"); --bg: #5a6e34; --pnl: #f4efd8; --ink: #25351a; --mut: #76805e; --acc: #5a7a2e; --line: #dcd7b8; --rad: 20px; }
 .fc-tx-books .fc-d1::before { content: "LIBRARY CARD"; position: absolute; top: 18px; left: 0; right: 0; text-align: center; font-size: 15px; letter-spacing: 0.4em; color: var(--acc); }
 .fc-tx-books .fc-id { margin-top: 30px; }
 
 /* ---- Poster-on-texture themes ---- */
 .fc-tx-marble, .fc-tx-tree { --phbg: transparent; }
-.fc-tx-marble { --tex: url("/textures/tx-marble.jpg"); --bg: #0f1f45; --ink: #ffffff; --mut: #bcd6ff; --acc: #bcd6ff; --line: rgba(255, 255, 255, 0.28); --ovc: rgba(8, 20, 48, 0.5); --blk: rgba(8, 20, 48, 0.84); }
-.fc-tx-tree { --tex: url("/textures/tx-tree.jpg"); --bg: #1d5a14; --ink: #ffffff; --mut: #d6efb8; --acc: #d9f77a; --line: rgba(255, 255, 255, 0.3); --ovc: rgba(0, 30, 10, 0.22); --blk: rgba(5, 35, 15, 0.86); }
+.fc-tx-marble { --tex: url("/textures/tx-marble.avif"); --bg: #0f1f45; --ink: #ffffff; --mut: #bcd6ff; --acc: #bcd6ff; --line: rgba(255, 255, 255, 0.28); --ovc: rgba(8, 20, 48, 0.5); --blk: rgba(8, 20, 48, 0.84); }
+.fc-tx-tree { --tex: url("/textures/tx-tree.avif"); --bg: #1d5a14; --ink: #ffffff; --mut: #d6efb8; --acc: #d9f77a; --line: rgba(255, 255, 255, 0.3); --ovc: rgba(0, 30, 10, 0.22); --blk: rgba(5, 35, 15, 0.86); }
 .fc-tx-marble.fc-r45, .fc-tx-tree.fc-r45 { --ph: 520px; --aS: 260px; }
 .fc-tx-marble.fc-r916, .fc-tx-tree.fc-r916 { --ph: 800px; --aS: 330px; }
 .fc-tx-marble.fc-r11, .fc-tx-tree.fc-r11 { --ph: 360px; --aS: 190px; }
@@ -308,7 +308,7 @@
 .fc-tx-marble .fc-e-value, .fc-tx-tree .fc-e-value, .fc-tx-marble .fc-wm, .fc-tx-tree .fc-wm { color: #fff; }
 
 /* ---- Olive craft (journal page) ---- */
-.fc-tx-olive { --tex: url("/textures/tx-olive.jpg"); --bg: #4b5238; --ink: #efe8cf; --mut: rgba(239, 232, 207, 0.72); --acc: #d4e08a; --line: rgba(239, 232, 207, 0.45); --phbg: #c9c8a8; --pr: 18px; --f-disp: "Bricolage Grotesque", "Noto Sans Bengali", sans-serif; --aw: 300px; --ah: 380px; }
+.fc-tx-olive { --tex: url("/textures/tx-olive.avif"); --bg: #4b5238; --ink: #efe8cf; --mut: rgba(239, 232, 207, 0.72); --acc: #d4e08a; --line: rgba(239, 232, 207, 0.45); --phbg: #c9c8a8; --pr: 18px; --f-disp: "Bricolage Grotesque", "Noto Sans Bengali", sans-serif; --aw: 300px; --ah: 380px; }
 .fc-tx-olive.fc-r916 { --aw: 340px; --ah: 430px; }
 .fc-tx-olive.fc-r11 { --aw: 200px; --ah: 250px; }
 .fc-tx-olive .fc-d1 { display: block; inset: 0; background: rgba(22, 28, 10, 0.42); }
@@ -350,7 +350,7 @@
 .fc-fam-arch .fc-e:first-child, .fc-fam-arch.fc-m-grid .fc-e:nth-child(2) { border-top-color: var(--acc); }
 .fc-fam-arch .fc-mark { border-top-color: var(--line); }
 
-.fc-tx-paint { --tex: url("/textures/tx-paint.jpg"); --bg: #1f3a63; --pnl: rgba(15, 30, 55, 0.92); --ink: #ffffff; --mut: #b7d2ee; --acc: #9fc3e8; --line: rgba(255, 255, 255, 0.25); }
-.fc-tx-clouds { --tex: url("/textures/tx-clouds.jpg"); --bg: #8e0f1c; --pnl: rgba(70, 0, 10, 0.88); --ink: #fbe9c0; --mut: #e0c78a; --acc: #f2c96b; --line: rgba(242, 201, 107, 0.4); --tb: #fbe9c0; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
-.fc-tx-skypaint { --tex: url("/textures/tx-skypaint.jpg"); --bg: #4d83c6; --pnl: rgba(255, 255, 255, 0.93); --ink: #17335f; --mut: #6a7fa6; --acc: #3a6fc4; --line: #d6e0f2; --tb: #fff; }
+.fc-tx-paint { --tex: url("/textures/tx-paint.avif"); --bg: #1f3a63; --pnl: rgba(15, 30, 55, 0.92); --ink: #ffffff; --mut: #b7d2ee; --acc: #9fc3e8; --line: rgba(255, 255, 255, 0.25); }
+.fc-tx-clouds { --tex: url("/textures/tx-clouds.avif"); --bg: #8e0f1c; --pnl: rgba(70, 0, 10, 0.88); --ink: #fbe9c0; --mut: #e0c78a; --acc: #f2c96b; --line: rgba(242, 201, 107, 0.4); --tb: #fbe9c0; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
+.fc-tx-skypaint { --tex: url("/textures/tx-skypaint.avif"); --bg: #4d83c6; --pnl: rgba(255, 255, 255, 0.93); --ink: #17335f; --mut: #6a7fa6; --acc: #3a6fc4; --line: #d6e0f2; --tb: #fff; }
 .fc-tx-clouds .fc-e-value { font-family: var(--f-disp); }

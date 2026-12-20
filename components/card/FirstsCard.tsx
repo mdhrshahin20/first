@@ -1,4 +1,5 @@
 import type { CSSProperties, Ref } from "react";
+import "./card-fonts";
 import { computeLayout, type EntryLayout } from "@/lib/card/layout";
 import { RATIO_SIZE, type CardEntry, type CardModel } from "@/lib/card/model";
 import type { Ratio } from "@/lib/schema";

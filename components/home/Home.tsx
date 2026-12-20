@@ -111,7 +111,7 @@ export function Home() {
         <div className="-mx-4 mt-12 flex snap-x gap-6 overflow-x-auto px-4 pb-6 md:mx-0 md:grid md:grid-cols-5 md:gap-y-12 md:overflow-visible md:px-0">
           {SHOWCASE.map((th, i) => (
             <figure key={th} className="w-[68%] flex-none snap-center transition hover:-translate-y-2 sm:w-[44%] md:w-auto" style={{ rotate: `${TILT[i]}deg` }}>
-              <CardFrame model={model(th)} ratio="4:5" className="rounded-2xl ring-[3px] ring-ink shadow-[7px_7px_0_#17120d]" />
+              <CardFrame lazy model={model(th)} ratio="4:5" className="rounded-2xl ring-[3px] ring-ink shadow-[7px_7px_0_#17120d]" />
               <figcaption className="mt-4"><span className="font-display text-xl font-extrabold">{THEME_META[th][locale === "bn" ? "bn" : "en"]}</span><br /><span className="hand text-xl text-ink/70">{THEME_GROUPS.find((g) => g.id === THEME_META[th].group)?.[locale === "bn" ? "bn" : "en"]}</span></figcaption>
             </figure>
           ))}
