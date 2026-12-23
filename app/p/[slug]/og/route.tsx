@@ -3,20 +3,31 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { buildCardModel } from "@/lib/card/model";
 import { SITE_HOST } from "@/lib/site";
+import { BrandLockup } from "@/lib/brand";
 import { store, toPublic } from "@/lib/store";
 import type { ThemeId } from "@/lib/schema";
+import { THEME_META } from "@/lib/card/themes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const alt = "A FIRSTS card";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+const size = { width: 1200, height: 630 };
+
+// share links carry ?v=<updatedAt>, so a changed card gets a new URL; keep browser caching short for bare URLs
+const CACHE_STORED = "public, max-age=3600, stale-while-revalidate=86400";
+const CACHE_FALLBACK = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
 
 const FONT_DIR = path.join(process.cwd(), "node_modules/@fontsource");
-const font = (pkg: string, file: string) => readFile(path.join(FONT_DIR, pkg, "files", file));
+// font files never change while the server runs: read each once
+const fontCache = new Map<string, Promise<Buffer>>();
+const font = (pkg: string, file: string) => {
+  const key = `${pkg}/${file}`;
+  let p = fontCache.get(key);
+  if (!p) { p = readFile(path.join(FONT_DIR, pkg, "files", file)); fontCache.set(key, p); }
+  return p;
+};
 
 type Theme = { bg: string; ink: string; mut: string; acc: string; accInk: string; line: string; disp: string; dispW: 400 | 700 | 800; upper: boolean };
-const THEMES: Record<ThemeId, Theme> = {
+const LEGACY: Partial<Record<ThemeId, Theme>> = {
   idcard: { bg: "#ffffff", ink: "#111827", mut: "#4b5563", acc: "#14427a", accInk: "#ffffff", line: "#d3d8df", disp: "Bricolage", dispW: 800, upper: false },
   midnight: { bg: "#0b0b0e", ink: "#f5f1e8", mut: "#a29d92", acc: "#d5ff3f", accInk: "#0b0b0e", line: "rgba(245,241,232,0.18)", disp: "Anton", dispW: 400, upper: true },
   retro: { bg: "#eddfc2", ink: "#2b1c12", mut: "#7a5c43", acc: "#e7b23b", accInk: "#2b1c12", line: "rgba(43,28,18,0.22)", disp: "Fraunces", dispW: 700, upper: false },
@@ -24,14 +35,23 @@ const THEMES: Record<ThemeId, Theme> = {
   minimal: { bg: "#f5f2ea", ink: "#121212", mut: "#7a756a", acc: "#e2401f", accInk: "#ffffff", line: "rgba(18,18,18,0.35)", disp: "Fraunces", dispW: 700, upper: false },
 };
 
+// the original five keep their hand-tuned preview; newer themes use the palette from THEME_META
+const themeFor = (id: ThemeId): Theme => LEGACY[id] ?? { ...THEME_META[id].og, disp: "Bricolage", dispW: 800, upper: false };
+
 const stripEmoji = (s: string) => s.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").trim();
 
-export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const row = await store.get(slug);
   const isPublic = !!row && row.profile.visibility === "public";
+
+  // the owner's browser renders the real card (Bangla needs a real text engine) and uploads it when saving
+  if (isPublic) {
+    const stored = await store.getPreview(slug);
+    if (stored) return new Response(new Uint8Array(stored), { headers: { "Content-Type": "image/jpeg", "Cache-Control": CACHE_STORED } });
+  }
   const m = isPublic ? buildCardModel(toPublic(row!.profile), slug) : null;
-  const T = THEMES[m?.theme ?? "idcard"];
+  const T = themeFor(m?.theme ?? "idcard");
 
   const [anton, fraunces, bricolage, inter, bengali] = await Promise.all([
     font("anton", "anton-latin-400-normal.woff"),
@@ -55,7 +75,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
   const buildPlain = (emoji: boolean) => (
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 36, background: T.bg, color: T.ink, fontFamily: "Inter" }}>
-      <div style={{ display: "flex", fontFamily: "Bricolage", fontSize: 84, color: T.upper ? T.acc : T.ink, letterSpacing: 4 }}>FIRSTS.</div>
+      <BrandLockup tile={96} color={T.upper ? T.acc : T.ink} />
       {m && (
         <div style={{ display: "flex", width: 200, height: 200, borderRadius: 24, border: `6px solid ${T.acc}`, overflow: "hidden", alignItems: "center", justifyContent: "center", fontSize: 110 }}>
           {m.photo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={m.photo} width={200} height={200} alt="" style={{ objectFit: "cover" }} /> : emoji ? m.avatarEmoji : ""}
@@ -105,9 +125,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   };
 
   try {
-    return new ImageResponse((bangla ? buildPlain : build)(true), { ...size, fonts, emoji: "twemoji" });
+    return new ImageResponse((bangla ? buildPlain : build)(true), { ...size, fonts, emoji: "twemoji", headers: { "Cache-Control": CACHE_FALLBACK } });
   } catch {
     // emoji CDN unreachable: render without emoji rather than failing the share preview
-    return new ImageResponse((bangla ? buildPlain : build)(false), { ...size, fonts });
+    return new ImageResponse((bangla ? buildPlain : build)(false), { ...size, fonts, headers: { "Cache-Control": "public, max-age=300" } });
   }
 }

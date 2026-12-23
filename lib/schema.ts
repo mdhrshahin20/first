@@ -1,6 +1,12 @@
 import { z } from "zod";
 
-export const THEMES = ["idcard", "midnight", "retro", "playful", "minimal"] as const;
+export const THEMES = [
+  "idcard", "midnight", "retro", "playful", "minimal",
+  "sky", "orange", "mint", "lavender", "rose", "teal", "sand", "ocean", "pastel",
+  "darkedit", "bento", "blueprint", "gig", "photosheet", "bignum",
+  "tx-olive", "tx-plaid", "tx-redcheck", "tx-bluecheck", "tx-marble", "tx-paint", "tx-clouds",
+  "tx-floral", "tx-bamboo", "tx-tree", "tx-quilt", "tx-books", "tx-skypaint", "tx-greenplaid",
+] as const;
 export type ThemeId = (typeof THEMES)[number];
 
 export const RATIOS = ["4:5", "9:16", "1:1"] as const;

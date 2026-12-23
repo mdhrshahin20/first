@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { customAlphabet } from "nanoid";
 import type { Profile } from "./schema";
@@ -23,9 +23,14 @@ export interface ProfileStore {
   update(slug: string, token: string, profile: Profile): Promise<boolean>;
   remove(slug: string, token: string): Promise<boolean>;
   verify(slug: string, token: string | null | undefined): Promise<boolean>;
+  /** Share-preview image (JPEG) rendered by the owner's browser. */
+  savePreview(slug: string, jpeg: Buffer): Promise<void>;
+  getPreview(slug: string): Promise<Buffer | null>;
 }
 
 const FILE = process.env.FIRSTS_DATA_FILE ?? path.join(process.cwd(), "data", "profiles.json");
+const PREVIEW_DIR = path.join(path.dirname(FILE), "previews");
+const previewFile = (slug: string) => (/^[a-z0-9-]{1,40}$/.test(slug) ? path.join(PREVIEW_DIR, `${slug}.jpg`) : null);
 const idPart = customAlphabet("abcdefghjkmnpqrstuvwxyz23456789", 5);
 const tokenPart = () => randomBytes(24).toString("base64url");
 const hash = (t: string) => createHash("sha256").update(t).digest("hex");
@@ -79,6 +84,19 @@ export const store: ProfileStore = {
       return { slug, token };
     }),
   get: async (slug) => (await load())[slug] ?? null,
+  savePreview: async (slug, jpeg) => {
+    const pf = previewFile(slug);
+    if (!pf) return;
+    await mkdir(PREVIEW_DIR, { recursive: true });
+    const tmp = `${pf}.${process.pid}.tmp`;
+    await writeFile(tmp, jpeg);
+    await rename(tmp, pf);
+  },
+  getPreview: async (slug) => {
+    const pf = previewFile(slug);
+    if (!pf) return null;
+    try { return await readFile(pf); } catch { return null; }
+  },
   verify: async (slug, token) => {
     const row = (await load())[slug];
     return !!row && tokenOk(row, token);
@@ -99,6 +117,8 @@ export const store: ProfileStore = {
       if (!row || !tokenOk(row, token)) return false;
       delete db[slug];
       await persist(db);
+      const pf = previewFile(slug);
+      if (pf) await rm(pf, { force: true });
       return true;
     }),
 };

@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { L } from "@/components/ui/L";
+import { MadeBy } from "@/components/ui/MadeBy";
 import { Prose } from "@/components/ui/Prose";
 
-export const metadata: Metadata = { title: "আমাদের কথা" };
+export const metadata: Metadata = {
+  title: "আমাদের কথা",
+  description: "FIRSTS সম্পর্কে: তোমার ‘প্রথম’গুলো একটা কার্ডে সাজিয়ে শেয়ার করার সহজ উপায়। About FIRSTS: a simple way to turn your life's firsts into a shareable card.",
+};
 
 export default function About() {
   return (
@@ -29,6 +33,7 @@ export default function About() {
           </ul>
         </>}
       />
+      <div className="border-t-[3px] border-ink/10 pt-6"><MadeBy /></div>
     </Prose>
   );
 }

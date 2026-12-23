@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { L } from "@/components/ui/L";
 import { Prose } from "@/components/ui/Prose";
 
-export const metadata: Metadata = { title: "প্রাইভেসি" };
+export const metadata: Metadata = {
+  title: "প্রাইভেসি",
+  description: "সহজ ভাষায় প্রাইভেসি: কী সেভ হয়, কী হয় না, আর লুকানো উত্তর কখনও পাবলিক হয় না। Privacy in plain words: what is stored and what never leaves the server.",
+};
 
 export default function Privacy() {
   return (

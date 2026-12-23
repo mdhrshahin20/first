@@ -1,0 +1,356 @@
+/* ==========================================================================
+   FIRSTS share card — additional themes ("fc-x").
+   They reuse the exact DOM of the original themes (see FirstsCard.tsx), so the layout engine,
+   export and live preview keep working unchanged. The original themes live in card.css.
+
+   Skeleton:  .fc-x            shared look of every new theme (header, rows, footer)
+              .fc-fam-panel    texture + centred panel          (tx-plaid, tx-floral, ...)
+              .fc-fam-poster   photo on top / full-bleed poster (gig, photosheet, bignum, tx-*)
+              .fc-fam-arch     arch photo + panel on a texture  (tx-paint, tx-clouds, tx-skypaint)
+   Decor layers .fc-d1/.fc-d2/.fc-d3/.fc-giant are hidden unless a theme turns them on.
+   ========================================================================== */
+
+.fc-x {
+  --gap: 0px;
+  --f-disp: "Bricolage Grotesque", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-body: "Inter", "Noto Sans Bengali", system-ui, sans-serif;
+  --pr: 50%;
+}
+.fc-x .fc-d1, .fc-x .fc-d2, .fc-x .fc-d3, .fc-x .fc-giant { display: none; position: absolute; }
+.fc-x .fc-giant { font-family: var(--f-disp); font-weight: 800; line-height: 0.8; letter-spacing: -0.05em; white-space: nowrap; }
+
+/* the layout engine's ratios give the header more room than the originals use, so photos can be bigger */
+.fc-x.fc-r45 { --av: 210px; } .fc-x.fc-m-grid.fc-r45 { --av: 188px; }
+.fc-x.fc-r11 { --av: 140px; } .fc-x.fc-m-grid.fc-r11, .fc-x.fc-m-rows.fc-r11 { --av: 124px; }
+.fc-x.fc-r916 { --av: 230px; }
+
+/* ---------- shared head ---------- */
+.fc-x .fc-top { position: relative; z-index: 3; }
+.fc-x .fc-brand { font-family: var(--f-body); font-weight: 800; font-size: 24px; letter-spacing: 0.22em; color: var(--acc); text-transform: uppercase; }
+.fc-x .fc-top-r { font-family: var(--f-body); font-weight: 700; font-size: 20px; letter-spacing: 0.14em; color: var(--mut); text-transform: uppercase; }
+.fc-x .fc-avatar-pic { border-radius: var(--pr); background: var(--phbg, rgba(0, 0, 0, 0.08)); }
+.fc-x .fc-name { font-family: var(--f-disp); font-weight: 700; color: var(--ink); letter-spacing: -0.015em; }
+.fc-x .fc-title { font-family: var(--f-body); font-weight: 600; color: var(--acc); font-size: 38px !important; margin-top: 14px; }
+.fc-x.fc-r11 .fc-title { font-size: 30px !important; margin-top: 10px; }
+.fc-x .fc-title-n { color: var(--mut); }
+
+/* ---------- shared rows (grid mode turns them into two columns) ---------- */
+.fc-x .fc-body { column-gap: 38px; }
+.fc-x .fc-e { gap: 20px; border-top: 2px solid var(--line); padding: 8px 0; --pad: 18px; --lh: 1.06; --sk: 1.24; }
+.fc-x .fc-e:first-child { border-top-color: var(--ink); }
+.fc-x .fc-e-n, .fc-x .fc-e-emoji { display: none; }
+.fc-x .fc-e-top { flex-wrap: nowrap; justify-content: space-between; }
+.fc-x .fc-e-label { font-weight: 600; font-size: calc(var(--ls) + 3px); color: var(--mut); letter-spacing: 0.02em; }
+.fc-x .fc-e-year { font-weight: 700; font-size: calc(var(--ls) + 2px); color: var(--acc); white-space: nowrap; font-feature-settings: "tnum"; }
+.fc-x .fc-e-value { font-family: var(--f-disp); font-weight: 600; color: var(--ink); margin-top: 2px; letter-spacing: -0.01em; }
+.fc-x .fc-e-story { color: var(--mut); font-style: italic; }
+.fc-x.fc-m-grid .fc-e:nth-child(2) { border-top-color: var(--ink); }
+.fc-x.fc-c3 .fc-e-emoji { display: none !important; }
+
+/* ---------- shared footer ---------- */
+.fc-x .fc-tag { font-family: var(--f-disp); font-style: italic; font-weight: 400; color: var(--mut); font-size: calc(var(--tg) * 1.05); }
+.fc-x .fc-q { color: var(--acc); font-style: normal; font-weight: 800; margin-right: 6px; }
+.fc-x .fc-mark { border-top: 2px solid var(--line); padding-top: 14px; margin-top: 16px; }
+.fc-x .fc-wm { font-weight: 800; letter-spacing: 0.2em; font-size: 24px; color: var(--ink); }
+.fc-x .fc-wm i { color: var(--acc); }
+.fc-x .fc-url { color: var(--mut); font-size: 20px; font-weight: 500; }
+.fc-x.fc-bn .fc-title, .fc-x.fc-bn .fc-name { line-height: 1.22; }
+
+/* ==========================================================================
+   MINIMAL COLOURS
+   ========================================================================== */
+
+/* ---- Sky ---- */
+.fc-sky { --bg: #f2f8fe; --ink: #0f2a43; --mut: #5c7a96; --acc: #3a8fe0; --line: #e3eef9; }
+.fc-sky .fc-avatar-pic { border: 5px solid #fff; box-shadow: 0 0 0 4px #8cc3f5; }
+.fc-sky .fc-body { background: #fff; border: 1.5px solid #d4e6f8; border-radius: 34px; margin: 8px 0 12px; padding: 6px 36px; }
+.fc-sky .fc-e:first-child, .fc-sky.fc-m-grid .fc-e:nth-child(2) { border-top-color: transparent; }
+.fc-sky .fc-e:last-child, .fc-sky.fc-m-grid .fc-e:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+.fc-sky .fc-mark { border-top-color: #d4e6f8; }
+
+/* ---- Orange ---- */
+.fc-orange { --bg: #fffaf4; --ink: #2b1708; --mut: #9a7a60; --acc: #ff7a1a; --line: #e8d6c3; }
+.fc-orange .fc-d1 { display: block; left: 0; top: 0; bottom: 0; width: 18px; background: var(--acc); }
+.fc-orange .fc-inner { padding-left: calc(var(--px) + 12px); }
+.fc-orange .fc-id { flex-direction: column; align-items: flex-start; gap: 18px; }
+.fc-orange .fc-avatar { width: calc(var(--av) * 0.82); height: var(--av); }
+.fc-orange .fc-avatar-pic { --pr: 22px; }
+.fc-orange .fc-e:first-child, .fc-orange.fc-m-grid .fc-e:nth-child(2) { border-top: 5px solid var(--acc); }
+.fc-orange .fc-e { border-top-color: var(--line); }
+
+/* ---- Mint ---- */
+.fc-mint { --bg: #f1faf5; --ink: #10372a; --mut: #5d8575; --acc: #1fa970; --line: #d5ece0; }
+.fc-mint .fc-head { text-align: center; }
+.fc-mint .fc-id { flex-direction: column; gap: 14px; align-items: center; }
+.fc-mint .fc-avatar-pic { border: 6px solid #fff; box-shadow: 0 0 0 4px var(--acc); }
+.fc-mint .fc-e { border-top-color: var(--line); }
+.fc-mint .fc-e:first-child, .fc-mint.fc-m-grid .fc-e:nth-child(2) { border-top-color: var(--acc); }
+
+/* ---- Lavender (tiles) ---- */
+.fc-lavender { --bg: #f6f3ff; --ink: #271a52; --mut: #7d72a6; --acc: #7a5af5; --line: #e1daf8; --gap: 18px; }
+.fc-lavender .fc-avatar-pic { --pr: 40px; border: 5px solid #fff; }
+.fc-lavender .fc-e { background: #fff; border: 1.5px solid var(--line); border-radius: 32px; padding: 10px 28px; }
+.fc-lavender .fc-e:first-child { background: var(--acc); border-color: var(--acc); }
+.fc-lavender .fc-e:first-child .fc-e-label, .fc-lavender .fc-e:first-child .fc-e-year, .fc-lavender .fc-e:first-child .fc-e-value, .fc-lavender .fc-e:first-child .fc-e-story { color: #fff; }
+.fc-lavender.fc-m-grid .fc-e { padding: 8px 20px; border-radius: 26px; }
+.fc-lavender.fc-m-grid .fc-e:nth-child(2) { border-top-color: var(--line); }
+
+/* ---- Rose (timeline, arch photo on the right) ---- */
+.fc-rose { --bg: #fff5f6; --ink: #4a1a26; --mut: #a07682; --acc: #e8466a; --line: #f6d9de; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
+.fc-rose .fc-id { flex-direction: row-reverse; justify-content: space-between; align-items: center; }
+.fc-rose .fc-avatar { width: calc(var(--av) * 0.95); height: calc(var(--av) * 1.22); }
+.fc-rose .fc-avatar-pic { border-radius: 999px 999px 26px 26px; }
+.fc-rose .fc-body { padding-left: 16px; }
+.fc-rose .fc-e { border-top: 0 !important; border-left: 4px solid var(--line); padding: 8px 0 8px 36px; }
+.fc-rose .fc-e::before { content: ""; position: absolute; left: -12px; top: 50%; margin-top: -10px; width: 20px; height: 20px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 6px var(--bg); }
+.fc-rose .fc-e-value { font-family: var(--f-disp); }
+
+/* ---- Teal (header band) ---- */
+.fc-teal { --bg: #f3fafa; --ink: #0c3a3d; --mut: #5f8a8d; --acc: #0e9aa7; --line: #cfe8e9; --bo: 74px; }
+.fc-teal.fc-r11 { --bo: 62px; }
+.fc-teal .fc-d1 { display: block; left: 0; right: 0; top: 0; height: calc(var(--pt) + var(--bo) + var(--av) * 0.62); background: var(--acc); }
+.fc-teal .fc-avatar { width: calc(var(--av) * 1.24); height: calc(var(--av) * 1.24); }
+.fc-teal .fc-brand, .fc-teal .fc-top-r { color: #fff; }
+.fc-teal .fc-id { align-items: flex-end; }
+.fc-teal .fc-avatar-pic { border: 6px solid var(--bg); }
+.fc-teal .fc-e:first-child, .fc-teal.fc-m-grid .fc-e:nth-child(2) { border-top-color: var(--acc); }
+
+/* ---- Sand (numbered list) ---- */
+.fc-sand { --bg: #faf6ec; --ink: #33280f; --mut: #8f805a; --acc: #c9962b; --line: #e9dfc3; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
+.fc-sand .fc-avatar { width: calc(var(--av) * 0.82); height: calc(var(--av) * 1.08); }
+.fc-sand .fc-avatar-pic { --pr: 10px; }
+.fc-sand .fc-name { font-family: var(--f-disp); }
+.fc-sand .fc-e-n { display: block; flex: none; width: 56px; font-weight: 700; font-size: 30px; color: var(--acc); font-feature-settings: "tnum"; }
+.fc-sand.fc-m-grid .fc-e-n { width: 46px; font-size: 24px; }
+.fc-sand .fc-e-value { font-family: var(--f-disp); }
+
+/* ---- Ocean (big rounded photo on the right) ---- */
+.fc-ocean { --bg: #f4f7fd; --ink: #12234d; --mut: #6577a3; --acc: #2f5fe0; --line: #dae2f6; }
+.fc-ocean .fc-id { flex-direction: row-reverse; justify-content: space-between; align-items: flex-start; }
+.fc-ocean .fc-avatar { width: calc(var(--av) * 1.1); height: calc(var(--av) * 1.28); }
+.fc-ocean .fc-avatar-pic { --pr: 44px; }
+.fc-ocean .fc-who { align-self: center; }
+.fc-ocean .fc-e:first-child, .fc-ocean.fc-m-grid .fc-e:nth-child(2) { border-top: 5px solid var(--acc); }
+.fc-ocean .fc-e { border-top-color: var(--line); }
+
+/* ---- Soft pastel (tiles, centred) ---- */
+.fc-pastel { --bg: #fdf1ee; --ink: #4a3340; --mut: #a8738a; --acc: #d46a8c; --line: #f3d9d3; --gap: 18px; }
+.fc-pastel .fc-d1 { display: block; width: 520px; height: 520px; left: -230px; top: -230px; border-radius: 50%; background: #fbd5cd; }
+.fc-pastel .fc-d2 { display: block; width: 460px; height: 460px; right: -190px; bottom: -190px; border-radius: 50%; background: #d9e8f7; }
+.fc-pastel .fc-head { text-align: center; }
+.fc-pastel .fc-id { flex-direction: column; gap: 14px; align-items: center; }
+.fc-pastel .fc-avatar-pic { border: 8px solid #fff; }
+.fc-pastel .fc-e { background: #fff; border: 0; border-radius: 34px; padding: 10px 30px; }
+.fc-pastel.fc-m-grid .fc-e { padding: 8px 22px; border-radius: 28px; }
+.fc-pastel .fc-tag { text-align: center; }
+.fc-pastel .fc-mark { border-top-color: transparent; }
+
+/* ==========================================================================
+   DARK & GRAPHIC
+   ========================================================================== */
+
+/* ---- Dark editorial ---- */
+.fc-darkedit { --bg: #0e1013; --ink: #eef0f3; --mut: #8a919c; --acc: #c8ff5a; --line: #2a2f37; }
+.fc-darkedit .fc-avatar { width: calc(var(--av) * 0.84); height: calc(var(--av) * 1.04); }
+.fc-darkedit .fc-avatar-pic { --pr: 24px; border: 3px solid var(--acc); }
+.fc-darkedit .fc-title { color: var(--acc); }
+.fc-darkedit .fc-e-emoji { display: block; flex: none; width: 56px; text-align: center; font-size: min(40px, calc(var(--slot) - var(--pad) - 6px)); line-height: 1; }
+.fc-darkedit.fc-m-grid .fc-e-emoji { width: 42px; font-size: 32px; }
+.fc-darkedit .fc-e:first-child, .fc-darkedit.fc-m-grid .fc-e:nth-child(2) { border-top-color: var(--line); }
+.fc-darkedit .fc-e:last-child { border-bottom: 2px solid var(--line); }
+.fc-darkedit .fc-e-year { color: var(--mut); }
+
+/* ---- Dark bento ---- */
+.fc-bento { --bg: #111318; --ink: #f1f2f4; --mut: #8d96a5; --acc: #ff7a45; --line: #2a2f37; --gap: 18px; --tile: #1b1f27; }
+.fc-bento .fc-head { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: auto auto 1fr; gap: 14px; }
+.fc-bento .fc-top { grid-column: 1 / -1; }
+.fc-bento .fc-id { display: contents; }
+.fc-bento .fc-avatar { grid-column: 1; grid-row: 2 / span 2; width: 100%; height: 100%; min-height: calc(var(--av) * 1.25); margin: 0; }
+.fc-bento .fc-avatar-pic { --pr: 34px; }
+.fc-bento .fc-who { grid-column: 2; grid-row: 2; background: var(--tile); border-radius: 34px; padding: 20px 26px; margin: 0; }
+.fc-bento .fc-title { grid-column: 2; grid-row: 3; margin: 0; background: var(--acc); color: #2a1103; border-radius: 34px; padding: 16px 26px; display: flex; align-items: center; justify-self: stretch; font-size: 32px !important; }
+.fc-bento.fc-r11 .fc-title { font-size: 26px !important; }
+.fc-bento .fc-title-n { color: #2a1103; }
+.fc-bento .fc-e { background: var(--tile); border: 0; border-radius: 32px; padding: 10px 28px; }
+.fc-bento .fc-e:first-child .fc-e-value { color: var(--acc); }
+.fc-bento .fc-e-emoji { display: block; flex: none; font-size: min(44px, calc(var(--slot) - var(--pad) - 6px)); line-height: 1; }
+.fc-bento.fc-m-grid .fc-e { padding: 8px 20px; gap: 14px; border-radius: 28px; }
+.fc-bento.fc-m-grid .fc-e-emoji { font-size: 34px; }
+.fc-bento .fc-mark { border-top-color: transparent; }
+
+/* ---- Blueprint ---- */
+.fc-blueprint { --bg: #134a8c; --ink: #e6f0ff; --mut: #8fb7ec; --acc: #8fb7ec; --line: #4f82c4;
+  --f-disp: "Space Mono", ui-monospace, "Noto Sans Bengali", monospace; --f-body: "Space Mono", ui-monospace, "Noto Sans Bengali", monospace; }
+.fc-blueprint .fc-d1 { display: block; inset: 20px; border: 2px solid var(--acc); }
+.fc-blueprint .fc-inner { padding-left: calc(var(--px) + 8px); padding-right: calc(var(--px) + 8px); }
+.fc-blueprint .fc-avatar-pic { --pr: 0px; border: 3px solid var(--ink); background: #0f3a70; }
+.fc-blueprint .fc-avatar::before { content: ""; position: absolute; left: -22px; right: -22px; top: 50%; border-top: 2px dashed var(--acc); z-index: 2; }
+.fc-blueprint .fc-avatar::after { content: ""; position: absolute; top: -22px; bottom: -22px; left: 50%; border-left: 2px dashed var(--acc); z-index: 2; }
+.fc-blueprint .fc-name { font-weight: 700; }
+.fc-blueprint .fc-title { color: var(--acc); font-weight: 400; }
+.fc-blueprint .fc-title::before { content: "MODEL: "; }
+.fc-blueprint.fc-bn .fc-title::before { content: "মডেল: "; }
+.fc-blueprint .fc-e-n { display: block; flex: none; width: 66px; color: var(--acc); font-weight: 700; font-size: 22px; }
+.fc-blueprint .fc-e-n::before { content: "A"; }
+.fc-blueprint.fc-m-grid .fc-e-n { width: 56px; font-size: 19px; }
+.fc-blueprint .fc-e { border-top-color: var(--line); }
+.fc-blueprint .fc-e:first-child, .fc-blueprint.fc-m-grid .fc-e:nth-child(2) { border-top-color: var(--line); }
+.fc-blueprint .fc-e:last-child { border-bottom: 2px solid var(--line); }
+.fc-blueprint .fc-e-value { font-weight: 700; }
+.fc-blueprint .fc-tag { font-style: normal; }
+.fc-blueprint .fc-wm, .fc-blueprint .fc-url { color: var(--acc); }
+
+/* ==========================================================================
+   POSTER FAMILY — a photo block on top, text anchored below it.
+   The avatar is taken out of the flow; --ph is where the text block starts.
+   ========================================================================== */
+.fc-fam-poster .fc-top { height: 56px; }
+.fc-fam-poster .fc-id { margin-top: calc(var(--ph, 0px) - var(--pt) - 56px); }
+.fc-fam-poster .fc-avatar { position: absolute; }
+
+/* ---- Gig poster ---- */
+.fc-gig { --bg: #ff4d6d; --ink: #1b1250; --mut: #1b1250; --acc: #ffe14d; --line: #1b1250; --phbg: #1b1250; }
+.fc-gig.fc-r45 { --ph: 600px; } .fc-gig.fc-r916 { --ph: 960px; } .fc-gig.fc-r11 { --ph: 430px; }
+.fc-gig .fc-avatar { left: 0; top: 0; width: 100%; height: var(--ph); }
+.fc-gig .fc-avatar-pic { --pr: 0px; background: #1b1250; }
+.fc-gig .fc-avatar-pic img { filter: grayscale(1) contrast(1.3); mix-blend-mode: screen; opacity: 0.88; }
+.fc-gig .fc-brand { color: #fff; }
+.fc-gig .fc-top-r { background: var(--acc); color: var(--ink); padding: 5px 20px; border-radius: 99px; transform: rotate(3deg); letter-spacing: 0.06em; }
+.fc-gig .fc-id { margin: 0; }
+.fc-gig .fc-who { position: absolute; left: var(--px); right: var(--px); top: 0; height: calc(var(--ph) - 34px); margin: 0; display: flex; align-items: flex-end; z-index: 3; }
+.fc-gig .fc-name { color: #fff; font-size: 92px !important; font-weight: 800; line-height: 0.98; }
+.fc-gig.fc-r11 .fc-name { font-size: 72px !important; }
+.fc-gig .fc-title { color: var(--ink); margin-top: calc(var(--ph) - var(--pt) - 56px + 22px) !important; font-family: var(--f-disp); font-weight: 800; letter-spacing: 0.01em; }
+.fc-gig .fc-e { border-top-width: 3px; }
+.fc-gig .fc-e-label { opacity: 0.8; }
+.fc-gig .fc-e-value { font-weight: 800; }
+.fc-gig .fc-e-year { color: var(--ink); background: var(--acc); border-radius: 99px; padding: 0 12px; }
+.fc-gig .fc-mark { border-top-width: 3px; }
+.fc-gig .fc-tag { color: var(--ink); }
+
+/* ---- Photo sheet (orange) ---- */
+.fc-photosheet { --bg: #ff7a1a; --ink: #2b1708; --mut: #9a7a60; --acc: #ff7a1a; --line: #ecdccb; --phbg: #f3c9a4; }
+.fc-photosheet.fc-r45 { --ph: 520px; } .fc-photosheet.fc-r916 { --ph: 860px; } .fc-photosheet.fc-r11 { --ph: 400px; }
+.fc-photosheet .fc-d1 { display: block; left: 0; right: 0; top: calc(var(--ph) - 46px); bottom: 0; background: #fffaf4; border-radius: 52px 52px 0 0; }
+.fc-photosheet .fc-avatar { left: 0; top: 0; width: 100%; height: var(--ph); }
+.fc-photosheet .fc-avatar-pic { --pr: 0px; }
+.fc-photosheet .fc-id { margin-top: calc(var(--ph) - var(--pt) - 56px + 6px); }
+.fc-photosheet .fc-brand { background: var(--acc); color: #fff; padding: 8px 24px; border-radius: 99px; }
+.fc-photosheet .fc-top-r { background: #fff; color: var(--ink); padding: 8px 22px; border-radius: 99px; }
+.fc-photosheet .fc-e:first-child, .fc-photosheet.fc-m-grid .fc-e:nth-child(2) { border-top-color: var(--line); }
+.fc-photosheet .fc-e:last-child { border-bottom: 2px solid var(--line); }
+.fc-photosheet .fc-title { color: var(--acc); }
+
+/* ---- Big number (sky blue) ---- */
+.fc-bignum { --bg: #4aa3f0; --ink: #ffffff; --mut: #e3f1ff; --acc: #ffffff; --line: rgba(255, 255, 255, 0.4); --phbg: #0f2a43; }
+.fc-bignum.fc-r45 { --gs: 440px; --gt: 60px; } .fc-bignum.fc-r916 { --gs: 520px; --gt: 60px; } .fc-bignum.fc-r11 { --gs: 300px; --gt: 40px; }
+.fc-bignum .fc-giant { display: block; left: var(--px); top: calc(var(--pt) + var(--gt)); font-size: var(--gs); color: #fff; }
+.fc-bignum .fc-avatar { right: var(--px); top: calc(var(--pt) + var(--gt) - 10px); width: calc(var(--gs) * 0.78); height: calc(var(--gs) * 0.98); transform: rotate(3deg); }
+.fc-bignum .fc-avatar-pic { --pr: 46px; }
+.fc-bignum .fc-id { margin-top: calc(var(--gs) * 0.8 + var(--gt) - 56px + 24px); }
+.fc-bignum .fc-name { color: #fff; font-size: 58px !important; font-weight: 800; }
+.fc-bignum.fc-r11 .fc-name { font-size: 46px !important; }
+.fc-bignum .fc-title { color: #fff; opacity: 0.92; }
+.fc-bignum .fc-brand, .fc-bignum .fc-top-r { color: #fff; }
+.fc-bignum .fc-body { --ink: #0f2a43; --mut: #5c7a96; --acc: #3a8fe0; --line: #e3eef9; background: #fff; border-radius: 44px; margin: 14px 0 12px; padding: 6px 38px; color: #0f2a43; }
+.fc-bignum .fc-e:first-child, .fc-bignum.fc-m-grid .fc-e:nth-child(2) { border-top-color: transparent; }
+.fc-bignum .fc-e:last-child { border-bottom: 0; }
+.fc-bignum .fc-tag { color: #fff; }
+.fc-bignum .fc-q { color: #fff; }
+.fc-bignum .fc-mark { border-top-color: rgba(255, 255, 255, 0.5); }
+.fc-bignum .fc-wm, .fc-bignum .fc-wm i, .fc-bignum .fc-url { color: #fff; }
+
+/* ==========================================================================
+   TEXTURE THEMES — the picture is the card background (public/textures)
+   ========================================================================== */
+.fc-tx { background-color: var(--bg); background-image: var(--tex); background-size: cover; background-position: center; }
+
+/* ---- Panel family: a centred paper panel on the texture ---- */
+.fc-fam-panel { --mx: 44px; --mt: 44px; --mb: 44px; --pnl: #fff; --rad: 28px; --pt: 100px; --pb: 92px; --px: 100px; }
+.fc-fam-panel.fc-r916 { --mt: 170px; --mb: 190px; --pt: 232px; --pb: 238px; }
+.fc-fam-panel.fc-r11 { --mx: 34px; --mt: 34px; --mb: 34px; --pt: 66px; --pb: 62px; --px: 82px; }
+.fc-fam-panel .fc-d1 { display: block; left: var(--mx); right: var(--mx); top: var(--mt); bottom: var(--mb); background: var(--pnl); border-radius: var(--rad); }
+.fc-fam-panel .fc-head { text-align: center; }
+.fc-fam-panel .fc-id { flex-direction: column; gap: 12px; align-items: center; margin-top: 18px; }
+.fc-fam-panel .fc-avatar { --av: 150px; }
+.fc-fam-panel.fc-r916 .fc-avatar { --av: 200px; }
+.fc-fam-panel.fc-r11 .fc-avatar { --av: 104px; }
+.fc-fam-panel .fc-body { padding: 14px 0 10px; }
+.fc-fam-panel .fc-e:first-child, .fc-fam-panel.fc-m-grid .fc-e:nth-child(2) { border-top-color: var(--line); }
+.fc-fam-panel .fc-mark { border-top-color: var(--line); }
+
+.fc-tx-plaid { --tex: url("/textures/tx-plaid.avif"); --bg: #6b4a3a; --pnl: #f4ead8; --ink: #3b2a1e; --mut: #8a6b52; --acc: #8a4b2a; --line: #e0d0b8; --rad: 8px; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
+.fc-tx-redcheck { --tex: url("/textures/tx-redcheck.avif"); --bg: #a82a2a; --pnl: #fffaf0; --ink: #5a1414; --mut: #a06060; --acc: #b3262b; --line: #f0d6d0; --rad: 30px; }
+.fc-tx-bluecheck { --tex: url("/textures/tx-bluecheck.avif"); --bg: #8fa9c4; --pnl: #ffffff; --ink: #1f3a56; --mut: #6f8ba8; --acc: #5b87b3; --line: #dbe6f2; --rad: 38px; }
+.fc-tx-floral { --tex: url("/textures/tx-floral.avif"); --bg: #e8b84a; --pnl: #fffaf0; --ink: #4a3517; --mut: #9a7a50; --acc: #c26a1a; --line: #ecdcc0; --rad: 44px; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
+.fc-tx-bamboo { --tex: url("/textures/tx-bamboo.avif"); --bg: #4f6b24; --pnl: #f1ecd9; --ink: #26331a; --mut: #76805e; --acc: #5b7a2a; --line: #d9d6bd; --rad: 6px; --pr: 10px; }
+.fc-tx-quilt { --tex: url("/textures/tx-quilt.avif"); --bg: #7a2a2a; --pnl: #f6eede; --ink: #2c2018; --mut: #85705c; --acc: #a3262a; --line: #e3d5bd; --rad: 4px; --pr: 8px; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
+.fc-tx-books { --tex: url("/textures/tx-books.avif"); --bg: #3a2a24; --pnl: #f3e7cc; --ink: #2b2018; --mut: #7f6c55; --acc: #b5452a; --line: #dccaa6; --rad: 10px; --pr: 8px; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
+.fc-tx-greenplaid { --tex: url("/textures/tx-greenplaid.avif"); --bg: #5a6e34; --pnl: #f4efd8; --ink: #25351a; --mut: #76805e; --acc: #5a7a2e; --line: #dcd7b8; --rad: 20px; }
+.fc-tx-books .fc-d1::before { content: "LIBRARY CARD"; position: absolute; top: 18px; left: 0; right: 0; text-align: center; font-size: 15px; letter-spacing: 0.4em; color: var(--acc); }
+.fc-tx-books .fc-id { margin-top: 30px; }
+
+/* ---- Poster-on-texture themes ---- */
+.fc-tx-marble, .fc-tx-tree { --phbg: transparent; }
+.fc-tx-marble { --tex: url("/textures/tx-marble.avif"); --bg: #0f1f45; --ink: #ffffff; --mut: #bcd6ff; --acc: #bcd6ff; --line: rgba(255, 255, 255, 0.28); --ovc: rgba(8, 20, 48, 0.5); --blk: rgba(8, 20, 48, 0.84); }
+.fc-tx-tree { --tex: url("/textures/tx-tree.avif"); --bg: #1d5a14; --ink: #ffffff; --mut: #d6efb8; --acc: #d9f77a; --line: rgba(255, 255, 255, 0.3); --ovc: rgba(0, 30, 10, 0.22); --blk: rgba(5, 35, 15, 0.86); }
+.fc-tx-marble.fc-r45, .fc-tx-tree.fc-r45 { --ph: 520px; --aS: 260px; }
+.fc-tx-marble.fc-r916, .fc-tx-tree.fc-r916 { --ph: 800px; --aS: 330px; }
+.fc-tx-marble.fc-r11, .fc-tx-tree.fc-r11 { --ph: 360px; --aS: 190px; }
+.fc-tx-marble .fc-d1, .fc-tx-tree .fc-d1 { display: block; inset: 0; background: var(--ovc); }
+.fc-tx-marble .fc-d2, .fc-tx-tree .fc-d2 { display: block; left: 0; right: 0; top: calc(var(--ph) - 40px); bottom: 0; background: var(--blk); }
+.fc-tx-marble .fc-avatar, .fc-tx-tree .fc-avatar { left: var(--px); top: calc(var(--pt) + 56px); width: var(--aS); height: var(--aS); }
+.fc-tx-marble .fc-avatar-pic, .fc-tx-tree .fc-avatar-pic { border: 4px solid #fff; }
+.fc-tx-marble .fc-name, .fc-tx-tree .fc-name { color: #fff; font-size: 92px !important; font-weight: 800; line-height: 1; }
+.fc-tx-marble.fc-r11 .fc-name, .fc-tx-tree.fc-r11 .fc-name { font-size: 64px !important; }
+.fc-tx-marble .fc-brand, .fc-tx-marble .fc-top-r, .fc-tx-tree .fc-brand, .fc-tx-tree .fc-top-r { color: #fff; }
+.fc-tx-marble .fc-e:first-child, .fc-tx-marble.fc-m-grid .fc-e:nth-child(2), .fc-tx-tree .fc-e:first-child, .fc-tx-tree.fc-m-grid .fc-e:nth-child(2) { border-top-color: var(--acc); }
+.fc-tx-marble .fc-e-value, .fc-tx-tree .fc-e-value, .fc-tx-marble .fc-wm, .fc-tx-tree .fc-wm { color: #fff; }
+
+/* ---- Olive craft (journal page) ---- */
+.fc-tx-olive { --tex: url("/textures/tx-olive.avif"); --bg: #4b5238; --ink: #efe8cf; --mut: rgba(239, 232, 207, 0.72); --acc: #d4e08a; --line: rgba(239, 232, 207, 0.45); --phbg: #c9c8a8; --pr: 18px; --f-disp: "Bricolage Grotesque", "Noto Sans Bengali", sans-serif; --aw: 300px; --ah: 380px; }
+.fc-tx-olive.fc-r916 { --aw: 340px; --ah: 430px; }
+.fc-tx-olive.fc-r11 { --aw: 200px; --ah: 250px; }
+.fc-tx-olive .fc-d1 { display: block; inset: 0; background: rgba(22, 28, 10, 0.42); }
+.fc-tx-olive .fc-head { min-height: calc(var(--ah) + 96px); }
+.fc-tx-olive .fc-avatar { position: absolute; left: var(--px); top: calc(var(--pt) + 70px); width: var(--aw); height: var(--ah); transform: rotate(-2deg); }
+.fc-tx-olive .fc-avatar-tape { display: block; position: absolute; left: 50%; top: -22px; width: 140px; height: 40px; margin-left: -70px; background: rgba(239, 224, 170, 0.85); transform: rotate(3deg); z-index: 3; }
+.fc-tx-olive .fc-id { margin: 22px 0 0 calc(var(--aw) + 40px); }
+.fc-tx-olive .fc-name { color: var(--ink); font-size: 66px !important; font-weight: 700; line-height: 1.04; }
+.fc-tx-olive.fc-r11 .fc-name { font-size: 48px !important; }
+.fc-tx-olive .fc-title { margin-left: calc(var(--aw) + 40px); margin-top: 12px; }
+.fc-tx-olive .fc-title::after { content: ""; display: block; width: 56px; height: 4px; background: var(--acc); margin-top: 16px; }
+.fc-tx-olive .fc-e { border-top: 2px dashed var(--line) !important; }
+.fc-tx-olive .fc-e-value { color: var(--ink); }
+.fc-tx-olive .fc-tag { color: var(--ink); }
+.fc-tx-olive .fc-mark { border-top: 2px solid var(--line); }
+.fc-tx-olive .fc-wm, .fc-tx-olive .fc-url { color: var(--ink); }
+
+/* ==========================================================================
+   ARCH FAMILY — arch-shaped photo above a panel, both on a texture
+   ========================================================================== */
+.fc-fam-arch { --aT: 70px; --aW: 310px; --aH: 400px; --pnl: rgba(15, 30, 55, 0.9); --pt: 60px; --pb: 92px; --px: 84px; --pr: 999px 999px 28px 28px; --tb: #fff; }
+.fc-fam-arch.fc-r916 { --aT: 210px; --aW: 350px; --aH: 450px; --pt: 190px; --pb: 238px; }
+.fc-fam-arch.fc-r11 { --aT: 36px; --aW: 190px; --aH: 250px; --pt: 44px; --pb: 60px; --px: 72px; }
+.fc-fam-arch .fc-top { height: 56px; }
+.fc-fam-arch .fc-brand, .fc-fam-arch .fc-top-r { color: var(--tb); }
+.fc-fam-arch .fc-d1 { display: block; left: 40px; right: 40px; top: calc(var(--aT) + var(--aH) + 26px); bottom: 40px; background: var(--pnl); border-radius: 42px; }
+.fc-fam-arch.fc-r916 .fc-d1 { bottom: 190px; }
+.fc-fam-arch.fc-r11 .fc-d1 { left: 30px; right: 30px; bottom: 30px; border-radius: 34px; }
+.fc-fam-arch .fc-avatar { position: absolute; left: calc(50% - var(--aW) / 2); top: var(--aT); width: var(--aW); height: var(--aH); border-radius: 999px 999px 30px 30px; background: var(--pnl); padding: 12px; }
+.fc-fam-arch .fc-avatar-pic { border-radius: 999px 999px 20px 20px; }
+.fc-fam-arch .fc-head { text-align: center; }
+.fc-fam-arch .fc-id { margin-top: calc(var(--aT) + var(--aH) + 26px + 28px - var(--pt) - 56px); justify-content: center; }
+.fc-fam-arch .fc-who { flex: none; max-width: 100%; }
+.fc-fam-arch .fc-name { font-size: 60px !important; }
+.fc-fam-arch.fc-r11 .fc-name { font-size: 46px !important; }
+.fc-fam-arch .fc-title { margin-top: 8px; font-size: 34px !important; }
+.fc-fam-arch.fc-r11 .fc-title { font-size: 28px !important; margin-top: 4px; }
+.fc-fam-arch .fc-body { padding: 14px 0 8px; }
+.fc-fam-arch .fc-e:first-child, .fc-fam-arch.fc-m-grid .fc-e:nth-child(2) { border-top-color: var(--acc); }
+.fc-fam-arch .fc-mark { border-top-color: var(--line); }
+
+.fc-tx-paint { --tex: url("/textures/tx-paint.avif"); --bg: #1f3a63; --pnl: rgba(15, 30, 55, 0.92); --ink: #ffffff; --mut: #b7d2ee; --acc: #9fc3e8; --line: rgba(255, 255, 255, 0.25); }
+.fc-tx-clouds { --tex: url("/textures/tx-clouds.avif"); --bg: #8e0f1c; --pnl: rgba(70, 0, 10, 0.88); --ink: #fbe9c0; --mut: #e0c78a; --acc: #f2c96b; --line: rgba(242, 201, 107, 0.4); --tb: #fbe9c0; --f-disp: "Fraunces", Georgia, "Noto Sans Bengali", serif; }
+.fc-tx-skypaint { --tex: url("/textures/tx-skypaint.avif"); --bg: #4d83c6; --pnl: rgba(255, 255, 255, 0.93); --ink: #17335f; --mut: #6a7fa6; --acc: #3a6fc4; --line: #d6e0f2; --tb: #fff; }
+.fc-tx-clouds .fc-e-value { font-family: var(--f-disp); }

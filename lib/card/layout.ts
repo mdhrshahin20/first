@@ -1,5 +1,6 @@
 import type { Ratio, ThemeId } from "../schema";
 import type { CardEntry } from "./model";
+import { BODY_X, THEME_META, type LegacyTheme } from "./themes";
 
 /**
  * Card layout engine.
@@ -26,11 +27,11 @@ export type CardLayout = {
 };
 
 /** Average glyph width (em) of the face used for entry values in each theme. */
-const CHAR_W: Record<ThemeId, number> = { idcard: 0.56, midnight: 0.44, retro: 0.56, playful: 0.58, minimal: 0.55 };
-const GAP: Record<ThemeId, number> = { idcard: 0, midnight: 14, retro: 22, playful: 18, minimal: 0 };
+const CHAR_W: Record<LegacyTheme, number> = { idcard: 0.56, midnight: 0.44, retro: 0.56, playful: 0.58, minimal: 0.55 };
+const GAP: Record<LegacyTheme, number> = { idcard: 0, midnight: 14, retro: 22, playful: 18, minimal: 0 };
 
 /** Usable body height (px) measured from the real CSS, per theme / ratio / mode. */
-const BODY: Record<ThemeId, Record<Ratio, Record<Mode, number>>> = {
+const BODY: Record<LegacyTheme, Record<Ratio, Record<Mode, number>>> = {
   idcard: { "4:5": { feature: 752, rows: 752, grid: 800 }, "9:16": { feature: 1030, rows: 1030, grid: 1030 }, "1:1": { feature: 610, rows: 624, grid: 624 } },
   midnight: { "4:5": { feature: 641, rows: 655, grid: 691 }, "9:16": { feature: 845, rows: 859, grid: 859 }, "1:1": { feature: 541, rows: 561, grid: 561 } },
   retro: { "4:5": { feature: 499, rows: 601, grid: 637 }, "9:16": { feature: 703, rows: 805, grid: 805 }, "1:1": { feature: 488, rows: 508, grid: 508 } },
@@ -39,7 +40,7 @@ const BODY: Record<ThemeId, Record<Ratio, Record<Mode, number>>> = {
 };
 
 /** Vertical padding/borders inside one entry (px), mirrors --pad in card.css. */
-const PAD: Record<ThemeId, { row: number; grid: number }> = {
+const PAD: Record<LegacyTheme, { row: number; grid: number }> = {
   idcard: { row: 26, grid: 26 },
   midnight: { row: 18, grid: 28 }, retro: { row: 26, grid: 22 }, playful: { row: 28, grid: 24 }, minimal: { row: 18, grid: 18 },
 };
@@ -50,7 +51,7 @@ const ROWS_MAX: Record<Ratio, number> = { "4:5": 4, "9:16": 6, "1:1": 4 };
  * Shape of the card. Theme cards with heavy padding (retro, playful) switch to a 2-column grid as soon as there
  * are stories to show, because bigger tiles keep both the answer and the funny line readable.
  */
-export function pickMode(n: number, ratio: Ratio, theme: ThemeId = "midnight", hasStories = false): { mode: Mode; cols: number } {
+export function pickMode(n: number, ratio: Ratio, theme: LegacyTheme = "midnight", hasStories = false): { mode: Mode; cols: number } {
   if (n <= 3) return { mode: "feature", cols: 1 };
   const rowsMax = hasStories && (theme === "retro" || theme === "playful") ? 3 : ROWS_MAX[ratio];
   if (n <= rowsMax) return { mode: "rows", cols: 1 };
@@ -68,8 +69,8 @@ export function clip(text: string, maxChars: number): string {
 }
 
 /** Story typeface: handwriting (narrow) for retro/playful, italic sans/serif for the others. */
-const STORY_CW: Record<ThemeId, number> = { idcard: 0.52, midnight: 0.5, retro: 0.34, playful: 0.36, minimal: 0.5 };
-const STORY_FACTOR: Record<ThemeId, number> = { idcard: 1.15, midnight: 1, retro: 1.3, playful: 1.3, minimal: 1 };
+const STORY_CW: Record<LegacyTheme, number> = { idcard: 0.52, midnight: 0.5, retro: 0.34, playful: 0.36, minimal: 0.5 };
+const STORY_FACTOR: Record<LegacyTheme, number> = { idcard: 1.15, midnight: 1, retro: 1.3, playful: 1.3, minimal: 1 };
 
 /** Largest font size in [min, max] at which `len` chars fit on `lines` lines of `width` px. */
 function fit(len: number, max: number, min: number, width: number, charW: number, lines: number) {
@@ -78,13 +79,16 @@ function fit(len: number, max: number, min: number, width: number, charW: number
   return clamp(Math.floor(size), min, max);
 }
 
-export function computeLayout(entries: CardEntry[], ratio: Ratio, theme: ThemeId, name: string, title: string, tagline = ""): CardLayout {
+export function computeLayout(entries: CardEntry[], ratio: Ratio, themeId: ThemeId, name: string, title: string, tagline = ""): CardLayout {
+  // new themes borrow the type metrics of one of the five original themes; only their body heights are measured
+  const theme = THEME_META[themeId].base;
   const n = Math.max(entries.length, 1);
   const hasStories = entries.filter((e) => e.story).length >= Math.ceil(entries.length / 2);
   const { mode, cols } = pickMode(n, ratio, theme, hasStories);
   const rows = mode === "grid" ? Math.ceil(n / cols) : n;
   const gap = GAP[theme];
-  const slotEst = mode === "feature" ? Math.min(270, (BODY[theme][ratio][mode] - (rows - 1) * gap) / rows) : (BODY[theme][ratio][mode] - (rows - 1) * gap) / rows;
+  const bodyH = (BODY_X[themeId] ?? BODY[theme])[ratio][mode];
+  const slotEst = mode === "feature" ? Math.min(270, (bodyH - (rows - 1) * gap) / rows) : (bodyH - (rows - 1) * gap) / rows;
   const cw = CHAR_W[theme];
 
   // text column width per entry (px)

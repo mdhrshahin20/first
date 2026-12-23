@@ -2,23 +2,22 @@
 import Link from "next/link";
 import { ArrowRight, Lock } from "lucide-react";
 import { CardFrame } from "@/components/card/CardFrame";
+import { HeroCarousel } from "./HeroCarousel";
 import { Logo } from "@/components/ui/Logo";
+import { MadeBy } from "@/components/ui/MadeBy";
 import { LangToggle } from "@/components/ui/LangToggle";
 import { buildCardModel } from "@/lib/card/model";
 import { CATALOG } from "@/lib/catalog";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { sampleFor } from "@/lib/samples";
 import type { ThemeId } from "@/lib/schema";
+import { THEME_GROUPS, THEME_META } from "@/lib/card/themes";
 
-const cardFor = (t: ThemeId, locale: Locale) => buildCardModel(sampleFor(t, locale), t === "idcard" ? "tahmid-4k2x" : null);
+const cardFor = (t: ThemeId, locale: Locale) => buildCardModel(sampleFor(t, locale), t === "gig" ? "tahmid-4k2x" : null);
 
-const THEME_CAPTION: Record<ThemeId, { name: string; line: string; bn: string }> = {
-  idcard: { name: "ID Card", line: "plain and easy to read", bn: "সাদামাটা, সহজে পড়া যায়" },
-  midnight: { name: "Midnight", line: "dark, premium, loud", bn: "ডার্ক, প্রিমিয়াম, বোল্ড" },
-  retro: { name: "Retro Memories", line: "a scrapbook from your childhood", bn: "ছোটবেলার স্ক্র্যাপবুক" },
-  playful: { name: "Playful", line: "stickers, colour, chaos", bn: "স্টিকার, রং, হইহুল্লোড়" },
-  minimal: { name: "Minimal", line: "quiet, editorial, typographic", bn: "শান্ত, এডিটোরিয়াল" },
-};
+// the designs showcased on the landing page (the full set lives in the theme picker)
+const SHOWCASE: ThemeId[] = ["sky", "orange", "lavender", "darkedit", "bento", "gig", "bignum", "tx-olive", "tx-floral", "tx-clouds"];
+const TILT = [0, 1, -0.8, 1.4, -1, 0.8, -1.2, 1, -0.6, 1.2];
 
 export function Home() {
   const { t, locale } = useI18n();
@@ -58,11 +57,7 @@ export function Home() {
         </div>
 
         <div className="relative mx-auto w-full max-w-[460px] pb-6" aria-label="Example FIRSTS cards">
-          <div className="absolute -right-2 top-10 w-[68%] rotate-[9deg] sm:-right-8"><CardFrame model={model("retro")} ratio="4:5" className="rounded-2xl ring-[3px] ring-ink shadow-[0_20px_40px_-14px_rgba(23,18,13,.5)]" /></div>
-          <div className="absolute -left-2 top-24 w-[68%] -rotate-[8deg] sm:-left-4"><CardFrame model={model("playful")} ratio="4:5" className="rounded-2xl ring-[3px] ring-ink shadow-[0_20px_40px_-14px_rgba(23,18,13,.5)]" /></div>
-          <div className="relative mx-auto w-[82%] animate-floaty" style={{ ["--r" as string]: "2deg" }}>
-            <CardFrame model={model("idcard")} ratio="4:5" className="rounded-2xl ring-[3px] ring-ink shadow-[0_28px_50px_-14px_rgba(23,18,13,.65)]" />
-          </div>
+          <HeroCarousel themes={SHOWCASE} start={SHOWCASE.indexOf("gig")} model={(th) => model(th as ThemeId)} />
           <span className="absolute -bottom-7 -left-2 z-10 grid h-24 w-24 -rotate-12 place-items-center rounded-full border-[3px] border-ink bg-pink text-center font-display text-sm font-extrabold leading-tight shadow-[3px_3px_0_#17120d]"><span className="max-w-[5rem]">{t("home.badge")} ✌️</span></span>
         </div>
       </section>
@@ -109,11 +104,11 @@ export function Home() {
       <section className="mx-auto max-w-6xl px-4 py-20">
         <h2 className="font-display text-4xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl">{t("themes.title")}</h2>
         <p className="mt-4 max-w-xl text-lg font-medium text-ink/75">{t("themes.sub")}</p>
-        <div className="-mx-4 mt-12 flex snap-x gap-6 overflow-x-auto px-4 pb-6 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0">
-          {(Object.keys(THEME_CAPTION) as ThemeId[]).map((th, i) => (
-            <figure key={th} className="w-[68%] flex-none snap-center transition hover:-translate-y-2 sm:w-[44%] md:w-auto" style={{ rotate: `${[0, 1, -0.8, 1.4, -1][i]}deg` }}>
-              <CardFrame model={model(th)} ratio="4:5" className="rounded-2xl ring-[3px] ring-ink shadow-[7px_7px_0_#17120d]" />
-              <figcaption className="mt-4"><span className="font-display text-xl font-extrabold">{locale === "bn" && th === "idcard" ? "আইডি কার্ড" : THEME_CAPTION[th].name}</span><br /><span className="hand text-xl text-ink/70">{locale === "bn" ? THEME_CAPTION[th].bn : THEME_CAPTION[th].line}</span></figcaption>
+        <div className="-mx-4 mt-12 flex snap-x gap-6 overflow-x-auto px-4 pb-6 md:mx-0 md:grid md:grid-cols-5 md:gap-y-12 md:overflow-visible md:px-0">
+          {SHOWCASE.map((th, i) => (
+            <figure key={th} className="w-[68%] flex-none snap-center transition hover:-translate-y-2 sm:w-[44%] md:w-auto" style={{ rotate: `${TILT[i]}deg` }}>
+              <CardFrame lazy model={model(th)} ratio="4:5" className="rounded-2xl ring-[3px] ring-ink shadow-[7px_7px_0_#17120d]" />
+              <figcaption className="mt-4"><span className="font-display text-xl font-extrabold">{THEME_META[th][locale === "bn" ? "bn" : "en"]}</span><br /><span className="hand text-xl text-ink/70">{THEME_GROUPS.find((g) => g.id === THEME_META[th].group)?.[locale === "bn" ? "bn" : "en"]}</span></figcaption>
             </figure>
           ))}
         </div>
@@ -127,7 +122,7 @@ export function Home() {
       </section>
 
       <footer className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-10 sm:flex-row sm:items-center">
-        <div><Logo /><p className="mt-2 max-w-xs text-sm font-medium text-ink/65">{t("footer.made")}</p></div>
+        <div><Logo /><p className="mt-2 max-w-xs text-sm font-medium text-ink/65">{t("footer.made")}</p><MadeBy className="mt-4" /></div>
         <nav className="flex gap-6 text-sm font-extrabold"><Link href="/privacy" className="underline decoration-2 underline-offset-4">{t("footer.privacy")}</Link><Link href="/about" className="underline decoration-2 underline-offset-4">{t("footer.about")}</Link></nav>
       </footer>
     </div>
