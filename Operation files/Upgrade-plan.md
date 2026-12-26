@@ -1,7 +1,7 @@
 # FIRSTS: upgrade plan
 
 Date: 2026-12-21
-Status: **plan only. No application code has been changed.**
+Status: **Phases 0 to 4 are done (see section 8). Phase 5 is not started.**
 Based on: [Data-storage-and-scalability-report.md](Data-storage-and-scalability-report.md) and a fresh read of the code.
 
 ---
@@ -224,7 +224,7 @@ Which host will you use? It is needed for Phase 5 only; Phases 0 to 4 can start 
 
 ## 8. Progress log
 
-Branch: `upgrade/sqlite`, created from `improve/ui_cards`. The `Status` line at the top describes the plan as first written.
+Branch: `upgrade/sqlite`, created from `improve/ui_cards`.
 
 ### Phase 0: safety net (done)
 - Created the branch.
@@ -255,3 +255,18 @@ Branch: `upgrade/sqlite`, created from `improve/ui_cards`. The `Status` line at 
 - Added one check to the smoke test for both changes.
 - Typecheck passed, build passed, smoke test passed (12 of 12).
 - "Done when" was checked through the API (update with no new upload gives the generated image), not by blocking the request in a browser.
+
+### Phase 4: limits on read and delete (done)
+- `del()` in `CreateWizard.tsx` now clears the token and draft only when the server answers OK, and returns success or failure.
+- `StepShare.tsx` shows a new message (`share.err_delete`, both languages) under the delete button when a delete is rejected or the network fails.
+- `GET /api/profiles/[slug]`: 300 per 10 minutes per IP. `DELETE`: 30 per hour per IP.
+- Typecheck passed, build passed, smoke test passed (12 of 12).
+- A separate check: the 301st read and the 31st delete returned 429, and another IP was not affected.
+- Browser check of the production build: a rejected and an offline delete kept the token and showed the message; a real delete cleared it; Edit and Delete on the public page worked.
+
+### Left to do and things to know
+- Phase 5 (client IP, backup, data folder, `README.md`, server check) waits for the choice of host. Until then `clientIp` trusts `X-Forwarded-For`, so the limits can be bypassed by faking it. Do Phase 5 before launch.
+- On the public page, a delete or edit refused by a limit still shows no message (as the plan left `ProfileView.tsx` alone).
+- The wizard keeps the token if the server says the profile cannot be deleted, including one that no longer exists. Clearing the site's local storage resets it.
+- The manual checks in section 4 have not been done.
+
