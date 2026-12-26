@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const row = await store.get(slug);
-  if (!row || row.profile.visibility !== "public") return { title: "FIRSTS", robots: { index: false, follow: false } };
+  if (!row || row.profile.visibility !== "public") return { title: "FIRSTS", robots: { index: false, follow: false }, alternates: { canonical: null } };
   const m = buildCardModel(toPublic(row.profile), slug);
   const title = m.lang === "bn" ? `${m.name}: ${m.title} ${m.titleEmoji}` : `${m.name} is ${m.title} ${m.titleEmoji}`;
   const description = m.entries.length
@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : m.lang === "bn" ? "তোমার জীবন। তোমার প্রথম। তোমার গল্প।" : "Your life. Your firsts. Your story.";
   // versioned by the last edit so scrapers and CDNs pick up a changed card
   const img = { url: `/p/${slug}/og?v=${Date.parse(row.updatedAt) || 0}`, width: 1200, height: 630, alt: m.lang === "bn" ? `${m.name}-এর FIRSTS কার্ড` : `${m.name}'s FIRSTS card` };
-  return { title, description, alternates: { canonical: `/p/${slug}` }, openGraph: { title, description, type: "profile", url: `/p/${slug}`, locale: m.lang === "bn" ? "bn_BD" : "en_US", images: [img] }, twitter: { card: "summary_large_image", title, description, images: [img.url] } };
+  // personal cards: shareable by link (previews still work), but not listed by search engines
+  return { title, description, robots: { index: false }, alternates: { canonical: `/p/${slug}` }, openGraph: { siteName: "FIRSTS", title, description, type: "profile", url: `/p/${slug}`, locale: m.lang === "bn" ? "bn_BD" : "en_US", images: [img] }, twitter: { card: "summary_large_image", title, description, images: [{ url: img.url, alt: img.alt }] } };
 }
 
 export default async function ProfilePage({ params }: Props) {

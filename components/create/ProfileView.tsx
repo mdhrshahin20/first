@@ -82,6 +82,8 @@ export function ProfileView({ profile, slug, initialViews }: { profile: Profile;
       </header>
 
       <main className="mx-auto grid max-w-[1600px] gap-6 px-3 pt-1 sm:px-4 lg:grid-cols-[auto_minmax(300px,400px)] lg:items-start lg:justify-center lg:gap-12">
+        {/* the card is a picture-like layout, so give search engines and screen readers a real heading */}
+        <h1 className="sr-only">{model.lang === "bn" ? `${model.name}: ${model.title}` : `${model.name} is ${model.title}`}</h1>
         {/* the card takes the whole stage; the ratio switch is a small, quiet control in its corner */}
         <div className="mx-auto w-full max-w-[var(--mw)] lg:w-[min(48vw,var(--mwl))] lg:max-w-none" style={{ ["--mw" as string]: `calc((100dvh - 190px) * ${w / h})`, ["--mwl" as string]: `calc((100dvh - 118px) * ${w / h})`, minWidth: "min(100%, 280px)" }}>
           <div className="relative">

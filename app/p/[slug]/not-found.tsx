@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import { L } from "@/components/ui/L";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+
+// a missing card must not claim to be a page
+export const metadata: Metadata = { title: "কার্ড পাওয়া যায়নি (Card not found)", alternates: { canonical: null }, openGraph: null };
 
 export default function NotFound() {
   return (

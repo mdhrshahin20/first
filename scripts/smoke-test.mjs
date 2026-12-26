@@ -116,6 +116,20 @@ await check("F7 public page has title, Open Graph image and JSON-LD", async () =
   assert.ok(!r.text.includes("secret-answer"));
 });
 
+await check("SEO: heading, preview tags, favicon and a clean 404", async () => {
+  const page = (await call("GET", `/p/${slug}`)).text;
+  assert.match(page, /<h1[^>]*>Smoke Updated is /);
+  assert.ok(page.includes('property="og:site_name" content="FIRSTS"'));
+  assert.ok(page.includes('name="twitter:image:alt"'));
+  assert.match(page, /<meta name="robots" content="noindex"/);
+  const missing = await call("GET", "/no-such-page");
+  assert.equal(missing.status, 404);
+  assert.ok(!missing.text.includes('rel="canonical"'));
+  assert.ok(!(await call("GET", "/p/nobody-aaaaa")).text.includes('rel="canonical"'));
+  assert.equal((await call("GET", "/favicon.ico")).status, 200);
+  assert.ok((await call("GET", "/about")).text.includes('property="og:url"'));
+});
+
 await check("F8 share image is generated before any upload", async () => {
   const r = await call("GET", `/p/${slug}/og`);
   assert.equal(r.status, 200);

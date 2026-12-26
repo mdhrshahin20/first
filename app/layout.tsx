@@ -36,11 +36,11 @@ const SITE_LD = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "FIRSTS — তোমার জীবন, তোমার প্রথম, তোমার গল্প", template: "%s · FIRSTS" },
+  title: { default: "FIRSTS — তোমার ‘প্রথম’গুলোর কার্ড | Your Life’s Firsts", template: "%s · FIRSTS" },
   description: `${DESC_BN} ${DESC_EN}`,
   // each page resolves "./" to its own URL, so every page gets a self-referencing canonical
   alternates: { canonical: "./" },
-  openGraph: { siteName: "FIRSTS", type: "website", locale: "bn_BD", alternateLocale: ["en_US"] },
+  openGraph: { siteName: "FIRSTS", type: "website", url: "./", locale: "bn_BD", alternateLocale: ["en_US"] },
   twitter: { card: "summary_large_image" },
 };
 

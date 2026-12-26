@@ -1,54 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { L } from "@/components/ui/L";
 import { Prose } from "@/components/ui/Prose";
 
 export const metadata: Metadata = {
-  title: "প্রাইভেসি",
+  title: "প্রাইভেসি (Privacy)",
   description: "সহজ ভাষায় প্রাইভেসি: কী সেভ হয়, কী পাবলিক হয়, আর কীভাবে মুছবে। Privacy in plain words: what is stored, what is public and how to delete it.",
 };
-
-const PEOPLE = [
-  {
-    name: "MD H R Shahin",
-    email: "shahin@softrly.com",
-    links: [
-      ["GitHub", "https://github.com/mdhrshahin20"],
-      ["LinkedIn", "https://www.linkedin.com/in/hasanur-rahman-shahin-872197158/"],
-    ],
-  },
-  {
-    name: "Towfik Ahmed",
-    email: "towfikahmed@softrly.com",
-    links: [
-      ["GitHub", "https://github.com/towfikahmed0"],
-      ["Instagram", "https://www.instagram.com/towfikahmed07"],
-    ],
-  },
-];
 
 const LINK = "font-bold underline decoration-2 underline-offset-4";
 const Out = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <a href={href} target="_blank" rel="noopener noreferrer" className={LINK}>{children}</a>
-);
-
-const Contact = ({ title, children }: { title: string; children: React.ReactNode }) => (
-      <section className="!mt-10 rounded-3xl border-[3px] border-ink bg-tomato p-4 shadow-[6px_6px_0_#17120d] sm:p-6">
-        <h2 className="!mt-0 !text-3xl leading-tight !text-white">{title}</h2>
-        <p className="mt-2 font-semibold text-white [&_a]:text-white">{children}</p>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-          {PEOPLE.map((p) => (
-            <li key={p.email} className="!ml-0 !list-none !pl-4 rounded-2xl border-[3px] border-ink bg-cream p-4">
-              <p className="font-display text-xl font-extrabold">{p.name}</p>
-              <p className="mt-1 text-sm"><a href={`mailto:${p.email}`} className={`${LINK} break-all`}>{p.email}</a></p>
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                {p.links.map(([label, href]) => (
-                  <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="btn btn-sm">{label} ↗</a>
-                ))}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
 );
 
 export default function Privacy() {
@@ -84,11 +46,9 @@ export default function Privacy() {
           <h2>তোমার নিয়ন্ত্রণ</h2>
           <ul>
             <li>একই ব্রাউজার থেকে যেকোনো সময় প্রোফাইল এডিট বা ডিলিট করতে পারো। ডিলিট করলে লিংকসহ আমাদের স্টোরেজ থেকে মুছে যায়। তবে পুরোনো ব্যাকআপ সরানো না হওয়া পর্যন্ত সেখানে কিছুদিন একটা কপি থেকে যেতে পারে।</li>
-            <li>এডিট কী হারিয়ে ফেললে বা অন্য কারো কার্ড সরাতে বলতে চাইলে, কার্ডের লিংকসহ নিচের যেকোনো ইমেইলে লেখো।</li>
+            <li>এডিট কী হারিয়ে ফেললে বা অন্য কারো কার্ড সরাতে বলতে চাইলে, কার্ডের লিংকসহ আমাদের ইমেইল করো। ঠিকানা পাবে <Link href="/about#contact" className={LINK}>আমাদের কথা</Link> পেজে।</li>
             <li>যে ছবি নামিয়েছ বা অন্য কোথাও পোস্ট করেছ, সেগুলো তোমার; অন্য জায়গা থেকে আমরা ফিরিয়ে আনতে পারি না।</li>
           </ul>
-
-          <Contact title="কারা বানিয়েছে, কাকে লিখবে">FIRSTS বানিয়েছে আর চালায় <Out href="https://softrly.com">Softrly</Out>। কন্ট্রিবিউটর:</Contact>
         </>}
         en={<>
           <p>FIRSTS is built so you can share the fun parts of your life and keep the rest to yourself. There are no accounts, no ad trackers, and nothing is sold. FIRSTS was made and is managed by <Out href="https://softrly.com">Softrly</Out>.</p>
@@ -119,11 +79,9 @@ export default function Privacy() {
           <h2>Your control</h2>
           <ul>
             <li>Edit or delete your profile any time from the same browser. Deleting removes it and its link from our storage, though a copy may remain in our backups for a while, until old backups are removed.</li>
-            <li>If you lost your edit key, or want to ask us to remove someone&apos;s card, email either address below with the card&apos;s link.</li>
+            <li>If you lost your edit key, or want to ask us to remove someone&apos;s card, email us with the card&apos;s link. You&apos;ll find our addresses on the <Link href="/about#contact" className={LINK}>About page</Link>.</li>
             <li>Images you downloaded or posted elsewhere are yours; we can&apos;t take them back from other places.</li>
           </ul>
-
-          <Contact title="Who made it, and how to reach us">FIRSTS was made and is managed by <Out href="https://softrly.com">Softrly</Out>. Contributors:</Contact>
         </>}
       />
     </Prose>
