@@ -18,6 +18,7 @@ export default function Privacy() {
             <li>তোমার লেখা নাম, ঐচ্ছিক ছবি (ছোট করে), বাছাই করা উত্তর, টাইটেল আর থিম।</li>
             <li>শুধু “লিংক তৈরি করো” চাপলেই। তার আগ পর্যন্ত সবকিছু তোমার ব্রাউজারেই ড্রাফট হয়ে থাকে।</li>
             <li>আমরা ঠিকানা, ফোন নম্বর, ইমেইল বা সঠিক লোকেশন চাই না। উত্তরে এগুলো লিখো না।</li>
+            <li>কতজন একটা পাবলিক কার্ড দেখল তা গুনতে তোমার ব্রাউজারে একটা এলোমেলো আইডি রাখা হয়। আমরা শুধু তার স্ক্র্যাম্বল করা রূপ রাখি, কোনো নাম বা IP অ্যাড্রেস ছাড়া। দেখার সংখ্যাটা কার্ডের পেজে সবাই দেখতে পায়।</li>
           </ul>
           <h2>ডিফল্টে প্রাইভেট</h2>
           <ul>
@@ -41,6 +42,7 @@ export default function Privacy() {
         <li>The name you type, your optional photo (shrunk to a small square), your chosen answers, title and theme.</li>
         <li>Only when you press “Generate my link”. Until then everything stays in your own browser as a draft.</li>
         <li>We never ask for an address, phone number, email or precise location. Please don&apos;t put one in an answer.</li>
+        <li>To count how many people viewed a public card, your browser keeps a random ID. We store only a scrambled form of it, with no name or IP address. The number of viewers is shown to everyone on the card&apos;s page.</li>
       </ul>
       <h2>Private by default</h2>
       <ul>

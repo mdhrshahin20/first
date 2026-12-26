@@ -5,6 +5,8 @@
 //   npm run build; npm start
 //   node scripts/smoke-test.mjs http://localhost:3000
 //
+// With ANALYTICS_PASSWORD set for both the server and this script, the /analytics sign-in is checked too.
+// Daily totals and viewer counts stay after its profiles are deleted: another reason to use a temporary folder.
 // It creates and deletes its own profiles. It stays under the rate limits for a few runs;
 // restart the server if you start to see 429.
 import assert from "node:assert/strict";
@@ -170,6 +172,41 @@ await check("bad input: 400, 422 and 413", async () => {
     assert.equal((await call("POST", "/api/profiles", { body })).status, status, `POST ${status}`);
     assert.equal((await call("PUT", api(), { token, body })).status, status, `PUT ${status}`);
   }
+});
+
+await check("views: counted once per visitor, never for the owner, public cards only", async () => {
+  assert.equal((await call("PUT", api(), { token, body: JSON.stringify(profile()) })).status, 200);
+  const view = (visitor, t) => call("POST", `${api()}/view`, { token: t, body: JSON.stringify({ visitor }) });
+  const a = "a".repeat(32), b = "b".repeat(32);
+  assert.equal((await view(a, token)).json.views, 0);
+  assert.equal((await view(a)).json.views, 1);
+  assert.equal((await view(a)).json.views, 1);
+  assert.equal((await view(b, "wrong-token")).json.views, 2);
+  assert.equal((await view("short")).status, 400);
+  assert.ok((await call("GET", `/p/${slug}`)).text.includes('\\"initialViews\\":2'));
+  assert.equal((await call("PUT", api(), { token, body: JSON.stringify(profile({ visibility: "private" })) })).status, 200);
+  assert.equal((await view(a)).status, 404);
+});
+
+const password = process.env.ANALYTICS_PASSWORD;
+await check(password ? "analytics: locked until the right password" : "analytics: off without a password", async () => {
+  const locked = await call("GET", "/analytics");
+  if (!password) return assert.equal(locked.status, 404);
+  assert.equal(locked.status, 200);
+  assert.ok(locked.text.includes("Analytics password"));
+  assert.ok(!locked.text.includes("Profiles created"));
+  const login = (value) => fetch(`${BASE}/analytics/login`, { method: "POST", body: new URLSearchParams({ password: value }), redirect: "manual" });
+  const wrong = await login("not-the-password");
+  assert.equal(wrong.status, 303);
+  assert.equal(wrong.headers.get("location"), "/analytics?error=wrong");
+  assert.equal(wrong.headers.get("set-cookie"), null);
+  const right = await login(password);
+  assert.equal(right.headers.get("location"), "/analytics");
+  const cookie = right.headers.get("set-cookie");
+  assert.match(cookie, /HttpOnly/i);
+  const open = async (c) => (await fetch(`${BASE}/analytics`, { headers: { cookie: c } })).text();
+  assert.ok((await open(cookie.split(";")[0])).includes("Profiles created"));
+  assert.ok(!(await open("firsts_analytics=9999999999999.forged")).includes("Profiles created"));
 });
 
 await check("F5 delete needs the right token, then the profile is gone", async () => {

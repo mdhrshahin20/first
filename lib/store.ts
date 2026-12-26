@@ -1,10 +1,9 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdirSync } from "node:fs";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { customAlphabet } from "nanoid";
 import type { Profile } from "./schema";
+import { DB_FILE, bump, db, transaction } from "./db";
 
 /**
  * Profile storage: SQLite (built into Node), one row per profile, share previews as files beside it.
@@ -31,33 +30,11 @@ export interface ProfileStore {
   getPreview(slug: string): Promise<Buffer | null>;
 }
 
-const DB_FILE = process.env.FIRSTS_DB_FILE ?? path.join(process.cwd(), "data", "firsts.db");
 const PREVIEW_DIR = path.join(path.dirname(DB_FILE), "previews");
 const previewFile = (slug: string) => (/^[a-z0-9-]{1,40}$/.test(slug) ? path.join(PREVIEW_DIR, `${slug}.jpg`) : null);
 const idPart = customAlphabet("abcdefghjkmnpqrstuvwxyz23456789", 5);
 const tokenPart = () => randomBytes(24).toString("base64url");
 const hash = (t: string) => createHash("sha256").update(t).digest("hex");
-
-// Opened on first use, not on import, so `next build` never creates or locks the database.
-// Kept on globalThis because Next.js may load this module more than once.
-const shared = globalThis as typeof globalThis & { firstsDb?: DatabaseSync };
-function db(): DatabaseSync {
-  if (shared.firstsDb) return shared.firstsDb;
-  mkdirSync(path.dirname(DB_FILE), { recursive: true });
-  const conn = new DatabaseSync(DB_FILE);
-  conn.exec(`
-    PRAGMA busy_timeout = 5000;
-    PRAGMA journal_mode = WAL;
-    CREATE TABLE IF NOT EXISTS profiles (
-      slug        TEXT PRIMARY KEY,
-      token_hash  TEXT NOT NULL,
-      profile     TEXT NOT NULL,
-      created_at  TEXT NOT NULL,
-      updated_at  TEXT NOT NULL
-    );
-  `);
-  return (shared.firstsDb = conn);
-}
 
 type Row = { slug: string; token_hash: string; profile: string; created_at: string; updated_at: string };
 
@@ -84,10 +61,14 @@ export const store: ProfileStore = {
   create: async (profile) => {
     const token = tokenPart();
     const now = new Date().toISOString();
-    const insert = db().prepare("INSERT INTO profiles (slug, token_hash, profile, created_at, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING");
+    const conn = db();
+    const insert = conn.prepare("INSERT INTO profiles (slug, token_hash, profile, created_at, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING");
     let slug = "";
-    do slug = `${slugBase(profile.name)}-${idPart()}`;
-    while (!insert.run(slug, hash(token), JSON.stringify(profile), now, now).changes);
+    transaction(conn, () => {
+      do slug = `${slugBase(profile.name)}-${idPart()}`;
+      while (!insert.run(slug, hash(token), JSON.stringify(profile), now, now).changes);
+      bump(conn, "created");
+    });
     return { slug, token };
   },
   get: async (slug) => {
@@ -119,7 +100,11 @@ export const store: ProfileStore = {
   },
   remove: async (slug, token) => {
     if (!owns(slug, token)) return false;
-    db().prepare("DELETE FROM profiles WHERE slug = ?").run(slug);
+    const conn = db();
+    transaction(conn, () => {
+      conn.prepare("DELETE FROM profiles WHERE slug = ?").run(slug);
+      conn.prepare("DELETE FROM views WHERE slug = ?").run(slug);
+    });
     const pf = previewFile(slug);
     if (pf) await rm(pf, { force: true });
     return true;

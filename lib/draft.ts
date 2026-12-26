@@ -57,6 +57,19 @@ export function storeDraft(d: Draft) {
 }
 export function clearDraft() { try { localStorage.removeItem(KEY); } catch {} }
 
+const VISITOR = "firsts:visitor";
+/** A random ID for this browser, used only to count a card view once. null if storage is blocked. */
+export function visitorId(): string | null {
+  try {
+    let id = localStorage.getItem(VISITOR);
+    if (!id) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(VISITOR, id);
+    }
+    return id;
+  } catch { return null; }
+}
+
 export type Mine = { slug: string; token: string };
 export function getMine(): Mine | null {
   try { const m = JSON.parse(localStorage.getItem(MINE) ?? "null"); return m?.slug && m?.token ? m : null; } catch { return null; }

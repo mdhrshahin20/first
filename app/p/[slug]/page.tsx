@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ProfileView } from "@/components/create/ProfileView";
 import { buildCardModel } from "@/lib/card/model";
 import { store, toPublic } from "@/lib/store";
+import { viewCount } from "@/lib/stats";
 import { SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/seo/JsonLd";
 
@@ -44,7 +45,7 @@ export default async function ProfilePage({ params }: Props) {
   return (
     <>
       <JsonLd data={ld} />
-      <ProfileView profile={pub} slug={slug} />
+      <ProfileView profile={pub} slug={slug} initialViews={viewCount(slug)} />
     </>
   );
 }

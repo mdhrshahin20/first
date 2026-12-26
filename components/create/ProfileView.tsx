@@ -2,19 +2,20 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Download, Link2, MessageCircle, Pencil, Share2, Trash2 } from "lucide-react";
+import { ArrowRight, Check, Download, Eye, Link2, MessageCircle, Pencil, Share2, Trash2 } from "lucide-react";
 import { CardFrame } from "@/components/card/CardFrame";
 import { cardFilename, renderCardBlob, triggerDownload } from "@/components/card/exportCard";
 import { Logo } from "@/components/ui/Logo";
 import { LangToggle } from "@/components/ui/LangToggle";
 import { buildCardModel, RATIO_SIZE } from "@/lib/card/model";
-import { clearDraft, emptyDraft, getMine, setMine, storeDraft } from "@/lib/draft";
+import { clearDraft, emptyDraft, getMine, setMine, storeDraft, visitorId } from "@/lib/draft";
 import { useI18n } from "@/lib/i18n";
 import { canNativeShare, copyText, facebookUrl, nativeShare, whatsappUrl } from "@/lib/share";
 import { RATIOS, type Profile, type Ratio } from "@/lib/schema";
 
-export function ProfileView({ profile, slug }: { profile: Profile; slug: string }) {
-  const { t } = useI18n();
+export function ProfileView({ profile, slug, initialViews }: { profile: Profile; slug: string; initialViews: number }) {
+  const { t, locale } = useI18n();
+  const [views, setViews] = useState(initialViews);
   const router = useRouter();
   const [ratio, setRatio] = useState<Ratio>("4:5");
   const [mine, setMineState] = useState<{ slug: string; token: string } | null>(null);
@@ -31,6 +32,19 @@ export function ProfileView({ profile, slug }: { profile: Profile; slug: string 
     setUrl(`${location.origin}/p/${slug}`);
     const m = getMine();
     if (m?.slug === slug) setMineState(m);
+  }, [slug]);
+
+  // count this visit; scripts run only in real browsers, so link-preview robots are mostly left out
+  useEffect(() => {
+    const visitor = visitorId();
+    if (!visitor) return;
+    const m = getMine();
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (m?.slug === slug) headers["x-edit-token"] = m.token;
+    fetch(`/api/profiles/${slug}/view`, { method: "POST", headers, body: JSON.stringify({ visitor }) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (j) setViews(j.views); })
+      .catch(() => {});
   }, [slug]);
 
   async function download() {
@@ -79,6 +93,11 @@ export function ProfileView({ profile, slug }: { profile: Profile; slug: string 
               ))}
             </div>
           </div>
+          {views > 0 && (
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-sm font-extrabold text-ink/70">
+              <Eye size={16} /> {t(views === 1 ? "views.one" : "views.many").replace("{n}", views.toLocaleString(locale === "bn" ? "bn-BD" : "en-US"))}
+            </p>
+          )}
         </div>
 
         <div className="space-y-5 lg:sticky lg:top-6">
