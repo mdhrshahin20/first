@@ -15,6 +15,8 @@ const size = { width: 1200, height: 630 };
 // share links carry ?v=<updatedAt>, so a changed card gets a new URL; keep browser caching short for bare URLs
 const CACHE_STORED = "public, max-age=3600, stale-while-revalidate=86400";
 const CACHE_FALLBACK = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
+// a public card without an uploaded preview is usually between a save and its upload: don't let the fallback stick
+const CACHE_PENDING = "public, max-age=300";
 
 const FONT_DIR = path.join(process.cwd(), "node_modules/@fontsource");
 // font files never change while the server runs: read each once
@@ -125,7 +127,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   };
 
   try {
-    return new ImageResponse((bangla ? buildPlain : build)(true), { ...size, fonts, emoji: "twemoji", headers: { "Cache-Control": CACHE_FALLBACK } });
+    return new ImageResponse((bangla ? buildPlain : build)(true), { ...size, fonts, emoji: "twemoji", headers: { "Cache-Control": isPublic ? CACHE_PENDING : CACHE_FALLBACK } });
   } catch {
     // emoji CDN unreachable: render without emoji rather than failing the share preview
     return new ImageResponse((bangla ? buildPlain : build)(false), { ...size, fonts, headers: { "Cache-Control": "public, max-age=300" } });

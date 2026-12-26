@@ -248,3 +248,10 @@ Branch: `upgrade/sqlite`, created from `improve/ui_cards`. The `Status` line at 
 - The build no longer shows the "whole project traced" warning that came from the old JSON reader. Node's "SQLite is experimental" warning appears, as expected.
 - Deleted the local `data/` folder (test profiles and previews), as approved. A browser still holding an old test profile needs its local storage for the site cleared once.
 - Until Phase 5, `README.md` still describes the old `FIRSTS_DATA_FILE`.
+
+### Phase 3: outdated share preview (done)
+- `store.update` now deletes the old preview file after a successful update. A rejected update leaves it in place.
+- `app/p/[slug]/og/route.tsx`: a public profile with no uploaded preview gets `Cache-Control: public, max-age=300`. Private and missing profiles keep the previous caching.
+- Added one check to the smoke test for both changes.
+- Typecheck passed, build passed, smoke test passed (12 of 12).
+- "Done when" was checked through the API (update with no new upload gives the generated image), not by blocking the request in a browser.

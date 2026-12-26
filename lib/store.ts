@@ -112,6 +112,9 @@ export const store: ProfileStore = {
   update: async (slug, token, profile) => {
     if (!owns(slug, token)) return false;
     db().prepare("UPDATE profiles SET profile = ?, updated_at = ? WHERE slug = ?").run(JSON.stringify(profile), new Date().toISOString(), slug);
+    // The old preview may show answers that are now hidden. The owner's browser uploads a new one after saving.
+    const pf = previewFile(slug);
+    if (pf) await rm(pf, { force: true });
     return true;
   },
   remove: async (slug, token) => {

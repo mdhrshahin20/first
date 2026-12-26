@@ -141,6 +141,17 @@ await check("F8 share image is the uploaded preview afterwards", async () => {
   assert.ok(r.bytes.equals(jpeg(2000)));
 });
 
+await check("F8 an update removes the old preview; the fallback is cached briefly", async () => {
+  assert.equal((await call("PUT", api(), { token, body: JSON.stringify(profile()) })).status, 200);
+  const r = await call("GET", `/p/${slug}/og`);
+  assert.equal(r.headers.get("content-type"), "image/png");
+  assert.equal(r.headers.get("cache-control"), "public, max-age=300");
+  // a failed or forbidden update leaves the preview alone
+  assert.equal((await call("PUT", `${api()}/preview`, { token, body: jpeg(2000), type: "image/jpeg" })).status, 200);
+  assert.equal((await call("PUT", api(), { token: "wrong-token", body: JSON.stringify(profile()) })).status, 403);
+  assert.equal((await call("GET", `/p/${slug}/og`)).headers.get("content-type"), "image/jpeg");
+});
+
 await check("F3 F7 private profile: 404 for the public, full for the owner", async () => {
   const hidden = JSON.stringify(profile({ visibility: "private" }));
   assert.equal((await call("PUT", api(), { token, body: hidden })).status, 200);
