@@ -1,7 +1,7 @@
 # FIRSTS: upgrade plan
 
 Date: 2026-12-21
-Status: **Phases 0 to 4 are done (see section 8). Phase 5 is not started.**
+Status: **Phases 0 to 4 are done (see section 8). Phase 5 is partly done: backup script and README; client IP waits for a host.**
 Based on: [Data-storage-and-scalability-report.md](Data-storage-and-scalability-report.md) and a fresh read of the code.
 
 ---
@@ -269,4 +269,12 @@ Branch: `upgrade/sqlite`, created from `improve/ui_cards`.
 - On the public page, a delete or edit refused by a limit still shows no message (as the plan left `ProfileView.tsx` alone).
 - The wizard keeps the token if the server says the profile cannot be deleted, including one that no longer exists. Clearing the site's local storage resets it.
 - The manual checks in section 4 have not been done.
+
+### Phase 5: hosting and launch (partly done)
+Host not decided yet, so only the backup script and the docs were done.
+- Added `scripts/backup.mjs`: `VACUUM INTO` copy plus `previews/`, integrity check, keeps the last 7 (`FIRSTS_BACKUP_DIR`, `FIRSTS_BACKUP_KEEP`).
+- Tested with a temporary data folder: backup while the app was running, one restore (owner read and preview worked; a profile made after the backup was gone), rotation, and a missing database.
+- Updated `README.md`: Node version, `FIRSTS_DB_FILE`, storage, hosting requirement, backup and restore.
+- **Not done:** client IP (5.1), the daily schedule and off-server copy (5.2), the data folder on the server (5.3), and checking the live server for profiles (5.5).
+- Deleted profiles stay in backups until rotated out. The privacy page says deleting removes a profile from storage; decide whether to mention backups there.
 
