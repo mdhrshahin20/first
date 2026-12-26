@@ -30,7 +30,6 @@ Env (all optional):
 | `FIRSTS_DB_FILE` | `data/firsts.db` | SQLite database. Share previews are kept in `previews/` next to it |
 | `FIRSTS_BACKUP_DIR` | `backups/` next to the database | Where `scripts/backup.mjs` writes |
 | `FIRSTS_BACKUP_KEEP` | `7` | How many backups the script keeps |
-| `ANALYTICS_PASSWORD` | not set | Password for `/analytics`, 12 characters or more. Without it the page is off (404) |
 
 ## Stack
 
@@ -46,7 +45,7 @@ Next.js (App Router) · TypeScript · Tailwind v4 · lucide-react · zod · html
 - `lib/titles.ts` — rule-based personality titles, visible and deterministic. Only entries the user chose to
   show are considered.
 - `lib/store.ts` — `ProfileStore` interface + SQLite implementation.
-- `lib/db.ts` — database and tables. `lib/stats.ts` — view counts and totals. `app/analytics` — the locked page.
+- `lib/db.ts` — database and tables. `lib/stats.ts` — view counts and totals. `app/analytics` — the public totals page.
 - `app/api/profiles` — create / read / update / delete / count a view. `app/p/[slug]` — public page, OG tags and OG image.
 
 ## Privacy model
@@ -65,13 +64,11 @@ A public card page shows "Viewed by N people". Each browser gets a random ID and
 hash of the ID is stored. The owner's own visits (from the browser holding the edit key) are not counted. The
 number is approximate: one person on two devices counts twice, and a determined person can inflate it.
 
-`/analytics` shows profiles created, unique viewers, card views, the last 30 days (Bangladesh time) and the
-most viewed public cards. View totals start from the day this feature is deployed; profiles created before it
-are counted from those still in the database. Totals stay when a profile is deleted.
-
-To turn it on, set `ANALYTICS_PASSWORD` on the server (locally: in `.env.local`, which git ignores) and restart.
-Use a long password that you use nowhere else. Nothing on the website can change it; changing the setting and
-restarting signs everyone out. A sign-in lasts 12 hours. Serve the site over HTTPS.
+`/analytics` is **public**: anyone who knows the address can open it. It shows totals only (profiles created,
+unique viewers, card views and the last 30 days in Bangladesh time), never names or links to cards. It is not
+listed in the sitemap and asks search engines not to index it. View totals start from the day this feature is
+deployed; profiles created before it are counted from those still in the database. Totals stay when a profile
+is deleted.
 
 ## Storage and hosting
 
@@ -117,8 +114,7 @@ hidden since then are visible again.
 
 - **Client IP:** the rate limiter trusts the first value of `X-Forwarded-For`, which a visitor can fake. Once
   the host is chosen, change `clientIp` in `lib/rateLimit.ts` to read the value your proxy sets.
-  Until then view counts can be inflated, and the per-IP limit on password attempts can be sidestepped (a
-  limit of 100 attempts per 15 minutes for everyone together still applies).
+  Until then view counts can be inflated.
 - Rate limiting is in memory; it resets on restart and is not shared between processes.
 - Bangla: the UI strings are partly translated (`lib/i18n.tsx`) and catalog/titles have Bangla labels;
   cards can render in Bangla. Extend the dictionary to finish the UI.

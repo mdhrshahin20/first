@@ -16,7 +16,6 @@ export function recordView(slug: string, visitorId: string) {
 }
 
 export type Day = { day: string; created: number; views: number; visitors: number };
-export type TopCard = { slug: string; name: string; views: number };
 
 export function summary(days = 30) {
   const conn = db();
@@ -35,13 +34,5 @@ export function summary(days = 30) {
     return { day, created: r?.created ?? 0, views: r?.views ?? 0, visitors: r?.visitors ?? 0 };
   });
 
-  // private cards are left out, so their owners' names don't show up here
-  const top = (conn.prepare(`
-    SELECT p.slug AS slug, json_extract(p.profile, '$.name') AS name, count(*) AS views
-    FROM views v JOIN profiles p ON p.slug = v.slug
-    WHERE json_extract(p.profile, '$.visibility') = 'public'
-    GROUP BY p.slug ORDER BY views DESC, p.slug LIMIT 10
-  `).all() as TopCard[]).map((r) => ({ ...r }));
-
-  return { created: totals.created, views: totals.views, viewers, profiles: now.profiles, isPrivate: now.isPrivate, series, top };
+  return { created: totals.created, views: totals.views, viewers, profiles: now.profiles, isPrivate: now.isPrivate, series };
 }

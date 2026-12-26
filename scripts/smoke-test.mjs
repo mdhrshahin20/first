@@ -5,7 +5,6 @@
 //   npm run build; npm start
 //   node scripts/smoke-test.mjs http://localhost:3000
 //
-// With ANALYTICS_PASSWORD set for both the server and this script, the /analytics sign-in is checked too.
 // Daily totals and viewer counts stay after its profiles are deleted: another reason to use a temporary folder.
 // It creates and deletes its own profiles. It stays under the rate limits for a few runs;
 // restart the server if you start to see 429.
@@ -188,25 +187,11 @@ await check("views: counted once per visitor, never for the owner, public cards 
   assert.equal((await view(a)).status, 404);
 });
 
-const password = process.env.ANALYTICS_PASSWORD;
-await check(password ? "analytics: locked until the right password" : "analytics: off without a password", async () => {
-  const locked = await call("GET", "/analytics");
-  if (!password) return assert.equal(locked.status, 404);
-  assert.equal(locked.status, 200);
-  assert.ok(locked.text.includes("Analytics password"));
-  assert.ok(!locked.text.includes("Profiles created"));
-  const login = (value) => fetch(`${BASE}/analytics/login`, { method: "POST", body: new URLSearchParams({ password: value }), redirect: "manual" });
-  const wrong = await login("not-the-password");
-  assert.equal(wrong.status, 303);
-  assert.equal(wrong.headers.get("location"), "/analytics?error=wrong");
-  assert.equal(wrong.headers.get("set-cookie"), null);
-  const right = await login(password);
-  assert.equal(right.headers.get("location"), "/analytics");
-  const cookie = right.headers.get("set-cookie");
-  assert.match(cookie, /HttpOnly/i);
-  const open = async (c) => (await fetch(`${BASE}/analytics`, { headers: { cookie: c } })).text();
-  assert.ok((await open(cookie.split(";")[0])).includes("Profiles created"));
-  assert.ok(!(await open("firsts_analytics=9999999999999.forged")).includes("Profiles created"));
+await check("analytics: open to everyone, totals only", async () => {
+  const r = await call("GET", "/analytics");
+  assert.equal(r.status, 200);
+  assert.ok(r.text.includes("Profiles created"));
+  assert.ok(!r.text.includes(slug) && !r.text.includes("Smoke Test"), "no card may be identified");
 });
 
 await check("F5 delete needs the right token, then the profile is gone", async () => {
