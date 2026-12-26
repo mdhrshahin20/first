@@ -276,5 +276,5 @@ Host not decided yet, so only the backup script and the docs were done.
 - Tested with a temporary data folder: backup while the app was running, one restore (owner read and preview worked; a profile made after the backup was gone), rotation, and a missing database.
 - Updated `README.md`: Node version, `FIRSTS_DB_FILE`, storage, hosting requirement, backup and restore.
 - **Not done:** client IP (5.1), the daily schedule and off-server copy (5.2), the data folder on the server (5.3), and checking the live server for profiles (5.5).
-- Deleted profiles stay in backups until rotated out. The privacy page says deleting removes a profile from storage; decide whether to mention backups there.
+- Deleted profiles stay in backups until rotated out. The privacy page now says so, in Bangla and English.
 

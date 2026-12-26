@@ -27,7 +27,7 @@ export default function Privacy() {
           </ul>
           <h2>তোমার নিয়ন্ত্রণ</h2>
           <ul>
-            <li>একই ব্রাউজার থেকে যেকোনো সময় প্রোফাইল এডিট বা ডিলিট করতে পারো। ডিলিট করলে লিংকসহ আমাদের স্টোরেজ থেকে মুছে যায়।</li>
+            <li>একই ব্রাউজার থেকে যেকোনো সময় প্রোফাইল এডিট বা ডিলিট করতে পারো। ডিলিট করলে লিংকসহ আমাদের স্টোরেজ থেকে মুছে যায়। তবে পুরোনো ব্যাকআপ সরানো না হওয়া পর্যন্ত সেখানে কিছুদিন একটা কপি থেকে যেতে পারে।</li>
             <li>শুধু তুমি যাতে কার্ড বদলাতে বা মুছতে পারো, সে জন্য ব্রাউজারে একটা গোপন এডিট কী (পাসওয়ার্ড নয়) থাকে। ব্রাউজারের ডেটা মুছলে কী-টাও হারিয়ে যাবে।</li>
             <li>যে ছবি নামিয়েছ বা অন্য কোথাও পোস্ট করেছ, সেগুলো তোমার; অন্য জায়গা থেকে আমরা ফিরিয়ে আনতে পারি না।</li>
           </ul>
@@ -50,7 +50,7 @@ export default function Privacy() {
       </ul>
       <h2>Your control</h2>
       <ul>
-        <li>Edit or delete your profile any time from the same browser. Deleting removes it and its link from our storage.</li>
+        <li>Edit or delete your profile any time from the same browser. Deleting removes it and its link from our storage, though a copy may remain in our backups for a while, until old backups are removed.</li>
         <li>Your browser keeps a private edit key (not a password) so only you can change or delete your card. If you clear your browser data, you lose that key.</li>
         <li>Images you downloaded or posted elsewhere are yours; we can&apos;t take them back from other places.</li>
       </ul>
