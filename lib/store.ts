@@ -1,13 +1,16 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { mkdirSync } from "node:fs";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { customAlphabet } from "nanoid";
 import type { Profile } from "./schema";
 
 /**
- * Profile storage. MVP implementation: one JSON file with atomic writes and an in-process lock.
+ * Profile storage: SQLite (built into Node), one row per profile, share previews as files beside it.
  * The `ProfileStore` interface is the seam for swapping in PostgreSQL later — nothing outside
- * this file knows how profiles are persisted. (On serverless hosts with ephemeral disks, use a DB.)
+ * this file knows how profiles are persisted. Needs one server with a persistent local disk
+ * (not serverless hosting, not a network share).
  */
 export type StoredProfile = {
   slug: string;
@@ -28,40 +31,47 @@ export interface ProfileStore {
   getPreview(slug: string): Promise<Buffer | null>;
 }
 
-const FILE = process.env.FIRSTS_DATA_FILE ?? path.join(process.cwd(), "data", "profiles.json");
-const PREVIEW_DIR = path.join(path.dirname(FILE), "previews");
+const DB_FILE = process.env.FIRSTS_DB_FILE ?? path.join(process.cwd(), "data", "firsts.db");
+const PREVIEW_DIR = path.join(path.dirname(DB_FILE), "previews");
 const previewFile = (slug: string) => (/^[a-z0-9-]{1,40}$/.test(slug) ? path.join(PREVIEW_DIR, `${slug}.jpg`) : null);
 const idPart = customAlphabet("abcdefghjkmnpqrstuvwxyz23456789", 5);
 const tokenPart = () => randomBytes(24).toString("base64url");
 const hash = (t: string) => createHash("sha256").update(t).digest("hex");
 
-let chain: Promise<unknown> = Promise.resolve();
-function locked<T>(fn: () => Promise<T>): Promise<T> {
-  const run = chain.then(fn, fn);
-  chain = run.catch(() => undefined);
-  return run;
+// Opened on first use, not on import, so `next build` never creates or locks the database.
+// Kept on globalThis because Next.js may load this module more than once.
+const shared = globalThis as typeof globalThis & { firstsDb?: DatabaseSync };
+function db(): DatabaseSync {
+  if (shared.firstsDb) return shared.firstsDb;
+  mkdirSync(path.dirname(DB_FILE), { recursive: true });
+  const conn = new DatabaseSync(DB_FILE);
+  conn.exec(`
+    PRAGMA busy_timeout = 5000;
+    PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS profiles (
+      slug        TEXT PRIMARY KEY,
+      token_hash  TEXT NOT NULL,
+      profile     TEXT NOT NULL,
+      created_at  TEXT NOT NULL,
+      updated_at  TEXT NOT NULL
+    );
+  `);
+  return (shared.firstsDb = conn);
 }
 
-async function load(): Promise<Record<string, StoredProfile>> {
-  try {
-    return JSON.parse(await readFile(FILE, "utf8"));
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === "ENOENT") return {};
-    throw e;
-  }
-}
-async function persist(db: Record<string, StoredProfile>) {
-  await mkdir(path.dirname(FILE), { recursive: true });
-  const tmp = `${FILE}.${process.pid}.tmp`;
-  await writeFile(tmp, JSON.stringify(db));
-  await rename(tmp, FILE);
-}
+type Row = { slug: string; token_hash: string; profile: string; created_at: string; updated_at: string };
 
-const tokenOk = (row: StoredProfile, token: string | null | undefined) => {
-  if (!token) return false;
-  const a = Buffer.from(row.tokenHash, "hex");
+const tokenOk = (tokenHash: string, token: string) => {
+  const a = Buffer.from(tokenHash, "hex");
   const b = Buffer.from(hash(token), "hex");
   return a.length === b.length && timingSafeEqual(a, b);
+};
+
+/** Synchronous on purpose: nothing can change the row between this check and the write that follows it. */
+const owns = (slug: string, token: string | null | undefined) => {
+  if (!token) return false;
+  const row = db().prepare("SELECT token_hash FROM profiles WHERE slug = ?").get(slug) as Pick<Row, "token_hash"> | undefined;
+  return !!row && tokenOk(row.token_hash, token);
 };
 
 /** ascii-only readable slug base; Bangla/other scripts fall back to "me" */
@@ -71,19 +81,20 @@ export function slugBase(name: string) {
 }
 
 export const store: ProfileStore = {
-  create: (profile) =>
-    locked(async () => {
-      const db = await load();
-      let slug = "";
-      do slug = `${slugBase(profile.name)}-${idPart()}`;
-      while (db[slug]);
-      const token = tokenPart();
-      const now = new Date().toISOString();
-      db[slug] = { slug, tokenHash: hash(token), profile, createdAt: now, updatedAt: now };
-      await persist(db);
-      return { slug, token };
-    }),
-  get: async (slug) => (await load())[slug] ?? null,
+  create: async (profile) => {
+    const token = tokenPart();
+    const now = new Date().toISOString();
+    const insert = db().prepare("INSERT INTO profiles (slug, token_hash, profile, created_at, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING");
+    let slug = "";
+    do slug = `${slugBase(profile.name)}-${idPart()}`;
+    while (!insert.run(slug, hash(token), JSON.stringify(profile), now, now).changes);
+    return { slug, token };
+  },
+  get: async (slug) => {
+    const row = db().prepare("SELECT * FROM profiles WHERE slug = ?").get(slug) as Row | undefined;
+    if (!row) return null;
+    return { slug: row.slug, tokenHash: row.token_hash, profile: JSON.parse(row.profile) as Profile, createdAt: row.created_at, updatedAt: row.updated_at };
+  },
   savePreview: async (slug, jpeg) => {
     const pf = previewFile(slug);
     if (!pf) return;
@@ -97,30 +108,19 @@ export const store: ProfileStore = {
     if (!pf) return null;
     try { return await readFile(pf); } catch { return null; }
   },
-  verify: async (slug, token) => {
-    const row = (await load())[slug];
-    return !!row && tokenOk(row, token);
+  verify: async (slug, token) => owns(slug, token),
+  update: async (slug, token, profile) => {
+    if (!owns(slug, token)) return false;
+    db().prepare("UPDATE profiles SET profile = ?, updated_at = ? WHERE slug = ?").run(JSON.stringify(profile), new Date().toISOString(), slug);
+    return true;
   },
-  update: (slug, token, profile) =>
-    locked(async () => {
-      const db = await load();
-      const row = db[slug];
-      if (!row || !tokenOk(row, token)) return false;
-      db[slug] = { ...row, profile, updatedAt: new Date().toISOString() };
-      await persist(db);
-      return true;
-    }),
-  remove: (slug, token) =>
-    locked(async () => {
-      const db = await load();
-      const row = db[slug];
-      if (!row || !tokenOk(row, token)) return false;
-      delete db[slug];
-      await persist(db);
-      const pf = previewFile(slug);
-      if (pf) await rm(pf, { force: true });
-      return true;
-    }),
+  remove: async (slug, token) => {
+    if (!owns(slug, token)) return false;
+    db().prepare("DELETE FROM profiles WHERE slug = ?").run(slug);
+    const pf = previewFile(slug);
+    if (pf) await rm(pf, { force: true });
+    return true;
+  },
 };
 
 /**

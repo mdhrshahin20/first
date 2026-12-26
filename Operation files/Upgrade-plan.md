@@ -238,3 +238,13 @@ Branch: `upgrade/sqlite`, created from `improve/ui_cards`. The `Status` line at 
 - Added `data/`, `.env*` and `!.env.example` to `.gitignore`.
 - `git status` no longer lists `data/`, and `git ls-files data` returns nothing.
 - Typecheck passed, build passed, smoke test passed.
+
+### Phase 2: SQLite storage (done)
+- Read the bundled Next docs (`runtime`, `serverExternalPackages`, self-hosting, route handlers).
+- Trial: `node:sqlite` works under `npm run dev`, `npm run build` and `npm start` on Next 16.5.3 (SQLite 3.51.3). `better-sqlite3` was not needed. The temporary trial route was removed.
+- Rewrote the storage in `lib/store.ts`; the `ProfileStore` interface, `StoredProfile`, `toPublic` and `slugBase` are unchanged. `load`, `persist` and `locked` are gone.
+- Added `"engines": { "node": ">=22.13" }` to `package.json`.
+- Typecheck passed, build passed, the smoke test passed **unchanged** (11 of 11), and a profile with Bangla text survived a server restart.
+- The build no longer shows the "whole project traced" warning that came from the old JSON reader. Node's "SQLite is experimental" warning appears, as expected.
+- Deleted the local `data/` folder (test profiles and previews), as approved. A browser still holding an old test profile needs its local storage for the site cleared once.
+- Until Phase 5, `README.md` still describes the old `FIRSTS_DATA_FILE`.
