@@ -233,3 +233,8 @@ Branch: `upgrade/sqlite`, created from `improve/ui_cards`. The `Status` line at 
 - Ran it against the current JSON code with a temporary data folder: **all 11 checks passed**. This is the baseline.
 - Note: after a delete, the share image route answers 200 with the generic generated image, not 404. It did so before this work; the test checks that the uploaded preview is gone.
 - `next-env.d.ts` and `tsconfig.tsbuildinfo` are rewritten by build and typecheck, so they are left out of the commits.
+
+### Phase 1: protect user data in git (done)
+- Added `data/`, `.env*` and `!.env.example` to `.gitignore`.
+- `git status` no longer lists `data/`, and `git ls-files data` returns nothing.
+- Typecheck passed, build passed, smoke test passed.
