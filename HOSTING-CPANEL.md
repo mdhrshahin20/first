@@ -119,11 +119,20 @@ To restore, press **Stop App** and follow "Backup and restore" in [README.md](RE
 3. Run the commands in step 5 again.
 4. Press **Restart**.
 
+## Removing a card
+
+If someone reports a card, run this in Terminal (after the `source` command). Without `--yes` it only shows it:
+
+```bash
+FIRSTS_DB_FILE=/home/USER/firsts-data/firsts.db node scripts/remove.mjs the-link-name
+```
+
 ## Before you share the site widely
 
 - **Rate limits can be bypassed.** The app trusts the first value of `X-Forwarded-For`, which a visitor can
   fake. The right value depends on your host (Apache, LiteSpeed, or Cloudflare in front), so `clientIp` in
   `lib/rateLimit.ts` still needs changing once you know it. Ask the host which header carries the visitor's IP.
+  New cards are also capped for everyone together (`FIRSTS_MAX_CREATES_PER_HOUR`, 500 by default).
 - **Several app processes.** cPanel may start more than one under load. Each keeps its own rate-limit counts, so
   the limits become looser. Ask the host whether the app can be limited to one process.
 

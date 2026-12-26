@@ -48,10 +48,11 @@ export function bump(conn: DatabaseSync, column: "created" | "views" | "visitors
 }
 
 function migrate(conn: DatabaseSync) {
-  const { user_version } = conn.prepare("PRAGMA user_version").get() as { user_version: number };
-  if (user_version >= 1) return;
+  const version = () => (conn.prepare("PRAGMA user_version").get() as { user_version: number }).user_version;
+  if (version() >= 2) return;
+  // checked again inside the transaction: another app process may have migrated in the meantime
   transaction(conn, () => {
-    conn.exec(`
+    if (version() < 1) conn.exec(`
       CREATE TABLE views (slug TEXT NOT NULL, visitor TEXT NOT NULL, PRIMARY KEY (slug, visitor));
       CREATE TABLE visitors (visitor TEXT PRIMARY KEY);
       CREATE TABLE daily (
@@ -62,6 +63,13 @@ function migrate(conn: DatabaseSync) {
       );
       INSERT INTO daily (day, created) SELECT date(created_at, '+6 hours'), count(*) FROM profiles GROUP BY 1;
       PRAGMA user_version = 1;
+    `);
+    // indexed so that counting never has to read the profiles themselves (and their photos)
+    if (version() < 2) conn.exec(`
+      ALTER TABLE profiles ADD COLUMN visibility TEXT NOT NULL DEFAULT 'public';
+      UPDATE profiles SET visibility = coalesce(json_extract(profile, '$.visibility'), 'public');
+      CREATE INDEX profiles_visibility ON profiles (visibility);
+      PRAGMA user_version = 2;
     `);
   });
 }

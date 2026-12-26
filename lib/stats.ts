@@ -17,12 +17,21 @@ export function recordView(slug: string, visitorId: string) {
 
 export type Day = { day: string; created: number; views: number; visitors: number };
 
-export function summary(days = 30) {
+const CACHE_MS = 60_000;
+let cached: { at: number; value: ReturnType<typeof compute> } | undefined;
+
+/** /analytics is public: the totals are worked out at most once a minute, however often it is opened. */
+export function summary() {
+  if (!cached || Date.now() - cached.at >= CACHE_MS) cached = { at: Date.now(), value: compute() };
+  return cached.value;
+}
+
+function compute(days = 30) {
   const conn = db();
   const one = <T>(sql: string) => conn.prepare(sql).get() as T;
   const totals = one<{ created: number; views: number }>("SELECT coalesce(sum(created), 0) AS created, coalesce(sum(views), 0) AS views FROM daily");
   const now = one<{ profiles: number; isPrivate: number }>(
-    "SELECT count(*) AS profiles, coalesce(sum(json_extract(profile, '$.visibility') = 'private'), 0) AS isPrivate FROM profiles",
+    "SELECT count(*) AS profiles, coalesce(sum(visibility = 'private'), 0) AS isPrivate FROM profiles",
   );
   const viewers = one<{ n: number }>("SELECT count(*) AS n FROM visitors").n;
 

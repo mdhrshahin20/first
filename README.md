@@ -30,6 +30,7 @@ Env (all optional):
 | `FIRSTS_DB_FILE` | `data/firsts.db` | SQLite database. Share previews are kept in `previews/` next to it |
 | `FIRSTS_BACKUP_DIR` | `backups/` next to the database | Where `scripts/backup.mjs` writes |
 | `FIRSTS_BACKUP_KEEP` | `7` | How many backups the script keeps |
+| `FIRSTS_MAX_CREATES_PER_HOUR` | `500` | New cards allowed per hour, for all visitors together |
 
 ## Stack
 
@@ -64,7 +65,8 @@ A public card page shows "Viewed by N people". Each browser gets a random ID and
 hash of the ID is stored. The owner's own visits (from the browser holding the edit key) are not counted. The
 number is approximate: one person on two devices counts twice, and a determined person can inflate it.
 
-`/analytics` is **public**: anyone who knows the address can open it. It shows totals only (profiles created,
+`/analytics` is **public**: anyone who knows the address can open it. Its totals are worked out at most once
+a minute. It shows totals only (profiles created,
 unique viewers, card views and the last 30 days in Bangladesh time), never names or links to cards. It is not
 listed in the sitemap and asks search engines not to index it. View totals start from the day this feature is
 deployed; profiles created before it are counted from those still in the database. Totals stay when a profile
@@ -79,6 +81,20 @@ the database.
   serverless hosting, or with the database on a network share.
 - In production, set `FIRSTS_DB_FILE` to a folder **outside the deploy folder**, so a redeploy cannot erase it.
 - To move to another database later, implement `ProfileStore` (`lib/store.ts` is the only seam).
+
+## Removing a card
+
+For abuse reports or removal requests, without the owner's edit key. The first command only shows the card:
+
+```bash
+node scripts/remove.mjs https://yourdomain.com/p/the-link-name
+```
+
+```bash
+node scripts/remove.mjs the-link-name --yes
+```
+
+Set `FIRSTS_DB_FILE` as for the app. Copies stay in backups until they are rotated out.
 
 ## Backup and restore
 

@@ -30,7 +30,7 @@ export default function Analytics() {
       <main className="space-y-6">
         <div>
           <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Analytics</h1>
-          <p className="mt-2 text-sm font-medium text-ink/70">Last 30 days, Bangladesh time. Owners' visits to their own card are not counted.</p>
+          <p className="mt-2 text-sm font-medium text-ink/70">Last 30 days, Bangladesh time, updated every minute. Owners' visits to their own card are not counted.</p>
         </div>
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {tiles.map((t) => (

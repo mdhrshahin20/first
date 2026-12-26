@@ -153,6 +153,23 @@ await check("F8 an update removes the old preview; the fallback is cached briefl
   assert.equal((await call("GET", `/p/${slug}/og`)).headers.get("content-type"), "image/jpeg");
 });
 
+await check("F8 a generated image is reused until the card changes", async () => {
+  const og = async () => (await call("GET", `/p/${slug}/og`)).bytes;
+  assert.equal((await call("PUT", api(), { token, body: JSON.stringify(profile()) })).status, 200);
+  const first = await og();
+  assert.ok(isPng(first) && first.equals(await og()));
+  assert.equal((await call("PUT", api(), { token, body: JSON.stringify(profile({ name: "Someone Else" })) })).status, 200);
+  assert.ok(!first.equals(await og()), "the old image must not be served after a change");
+});
+
+await check("F8 a damaged photo still gives a share image", async () => {
+  const broken = profile({ photo: `data:image/jpeg;base64,${"A".repeat(400)}` });
+  assert.equal((await call("PUT", api(), { token, body: JSON.stringify(broken) })).status, 200);
+  const r = await call("GET", `/p/${slug}/og`);
+  assert.equal(r.status, 200);
+  assert.ok(isPng(r.bytes));
+});
+
 await check("F3 F7 private profile: 404 for the public, full for the owner", async () => {
   const hidden = JSON.stringify(profile({ visibility: "private" }));
   assert.equal((await call("PUT", api(), { token, body: hidden })).status, 200);

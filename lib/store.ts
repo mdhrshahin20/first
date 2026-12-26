@@ -28,10 +28,34 @@ export interface ProfileStore {
   /** Share-preview image (JPEG) rendered by the owner's browser. */
   savePreview(slug: string, jpeg: Buffer): Promise<void>;
   getPreview(slug: string): Promise<Buffer | null>;
+  /** Server-generated share image, kept for one version (updatedAt) of a profile. */
+  saveGenerated(slug: string, updatedAt: string, png: Buffer): Promise<void>;
+  getGenerated(slug: string, updatedAt: string): Promise<Buffer | null>;
 }
 
 const PREVIEW_DIR = path.join(path.dirname(DB_FILE), "previews");
 const previewFile = (slug: string) => (/^[a-z0-9-]{1,40}$/.test(slug) ? path.join(PREVIEW_DIR, `${slug}.jpg`) : null);
+// the version is part of the name, so an image made from older content can never be served for newer content
+const generatedFile = (slug: string, updatedAt: string) =>
+  previewFile(slug) ? path.join(path.dirname(DB_FILE), "generated", `${slug}.${Date.parse(updatedAt) || 0}.png`) : null;
+const updatedAtOf = (slug: string) => (db().prepare("SELECT updated_at FROM profiles WHERE slug = ?").get(slug) as Pick<Row, "updated_at"> | undefined)?.updated_at;
+
+/** write to a temporary file first, so a half-written image is never served */
+async function writeImage(file: string, data: Buffer) {
+  await mkdir(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+  await writeFile(tmp, data);
+  await rename(tmp, file);
+}
+const readImage = async (file: string | null) => {
+  if (!file) return null;
+  try { return await readFile(file); } catch { return null; }
+};
+async function removeImages(slug: string, updatedAt: string | undefined) {
+  const files = [previewFile(slug), updatedAt ? generatedFile(slug, updatedAt) : null];
+  await Promise.all(files.map((f) => (f ? rm(f, { force: true }) : undefined)));
+}
+
 const idPart = customAlphabet("abcdefghjkmnpqrstuvwxyz23456789", 5);
 const tokenPart = () => randomBytes(24).toString("base64url");
 const hash = (t: string) => createHash("sha256").update(t).digest("hex");
@@ -62,11 +86,11 @@ export const store: ProfileStore = {
     const token = tokenPart();
     const now = new Date().toISOString();
     const conn = db();
-    const insert = conn.prepare("INSERT INTO profiles (slug, token_hash, profile, created_at, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING");
+    const insert = conn.prepare("INSERT INTO profiles (slug, token_hash, profile, created_at, updated_at, visibility) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING");
     let slug = "";
     transaction(conn, () => {
       do slug = `${slugBase(profile.name)}-${idPart()}`;
-      while (!insert.run(slug, hash(token), JSON.stringify(profile), now, now).changes);
+      while (!insert.run(slug, hash(token), JSON.stringify(profile), now, now, profile.visibility).changes);
       bump(conn, "created");
     });
     return { slug, token };
@@ -78,35 +102,32 @@ export const store: ProfileStore = {
   },
   savePreview: async (slug, jpeg) => {
     const pf = previewFile(slug);
-    if (!pf) return;
-    await mkdir(PREVIEW_DIR, { recursive: true });
-    const tmp = `${pf}.${process.pid}.tmp`;
-    await writeFile(tmp, jpeg);
-    await rename(tmp, pf);
+    if (pf) await writeImage(pf, jpeg);
   },
-  getPreview: async (slug) => {
-    const pf = previewFile(slug);
-    if (!pf) return null;
-    try { return await readFile(pf); } catch { return null; }
+  getPreview: (slug) => readImage(previewFile(slug)),
+  saveGenerated: async (slug, updatedAt, png) => {
+    const file = generatedFile(slug, updatedAt);
+    if (file) await writeImage(file, png);
   },
+  getGenerated: (slug, updatedAt) => readImage(generatedFile(slug, updatedAt)),
   verify: async (slug, token) => owns(slug, token),
   update: async (slug, token, profile) => {
     if (!owns(slug, token)) return false;
-    db().prepare("UPDATE profiles SET profile = ?, updated_at = ? WHERE slug = ?").run(JSON.stringify(profile), new Date().toISOString(), slug);
-    // The old preview may show answers that are now hidden. The owner's browser uploads a new one after saving.
-    const pf = previewFile(slug);
-    if (pf) await rm(pf, { force: true });
+    const previous = updatedAtOf(slug);
+    db().prepare("UPDATE profiles SET profile = ?, updated_at = ?, visibility = ? WHERE slug = ?").run(JSON.stringify(profile), new Date().toISOString(), profile.visibility, slug);
+    // The old images may show answers that are now hidden. The owner's browser uploads a new one after saving.
+    await removeImages(slug, previous);
     return true;
   },
   remove: async (slug, token) => {
     if (!owns(slug, token)) return false;
     const conn = db();
+    const previous = updatedAtOf(slug);
     transaction(conn, () => {
       conn.prepare("DELETE FROM profiles WHERE slug = ?").run(slug);
       conn.prepare("DELETE FROM views WHERE slug = ?").run(slug);
     });
-    const pf = previewFile(slug);
-    if (pf) await rm(pf, { force: true });
+    await removeImages(slug, previous);
     return true;
   },
 };
