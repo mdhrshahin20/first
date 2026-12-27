@@ -15,6 +15,8 @@ const size = { width: 1200, height: 630 };
 // share links carry ?v=<updatedAt>, so a changed card gets a new URL; keep browser caching short for bare URLs
 const CACHE_STORED = "public, max-age=3600, stale-while-revalidate=86400";
 const CACHE_FALLBACK = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
+// a public card without an uploaded preview is usually between a save and its upload: don't let the fallback stick
+const CACHE_PENDING = "public, max-age=300";
 
 const FONT_DIR = path.join(process.cwd(), "node_modules/@fontsource");
 // font files never change while the server runs: read each once
@@ -38,6 +40,11 @@ const LEGACY: Partial<Record<ThemeId, Theme>> = {
 // the original five keep their hand-tuned preview; newer themes use the palette from THEME_META
 const themeFor = (id: ThemeId): Theme => LEGACY[id] ?? { ...THEME_META[id].og, disp: "Bricolage", dispW: 800, upper: false };
 
+// one generic picture for missing and private cards, and one job per card version at a time
+let generic: Buffer | undefined;
+const making = new Map<string, Promise<Buffer>>();
+const png = (data: Buffer, cache: string) => new Response(new Uint8Array(data), { headers: { "Content-Type": "image/png", "Cache-Control": cache } });
+
 const stripEmoji = (s: string) => s.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").trim();
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -50,6 +57,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     const stored = await store.getPreview(slug);
     if (stored) return new Response(new Uint8Array(stored), { headers: { "Content-Type": "image/jpeg", "Cache-Control": CACHE_STORED } });
   }
+  const cacheControl = isPublic ? CACHE_PENDING : CACHE_FALLBACK;
+  const made = isPublic ? await store.getGenerated(slug, row!.updatedAt) : generic;
+  if (made) return png(made, cacheControl);
   const m = isPublic ? buildCardModel(toPublic(row!.profile), slug) : null;
   const T = themeFor(m?.theme ?? "idcard");
 
@@ -124,10 +134,35 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     );
   };
 
+  const render = async (emoji: boolean) =>
+    Buffer.from(await new ImageResponse((bangla ? buildPlain : build)(emoji), { ...size, fonts, ...(emoji ? { emoji: "twemoji" as const } : {}) }).arrayBuffer());
+  // a saved photo can be damaged: draw the card without it rather than dropping the connection
+  const withoutBrokenPhoto = async (error: unknown) => {
+    const photo = m?.photo;
+    if (!m || !photo) throw error;
+    m.photo = null;
+    try { return await render(true); } catch (again) { m.photo = photo; throw again; }
+  };
+
+  // rendering is slow (about a second of CPU), so the result is kept and shared by requests that arrive together
+  const key = isPublic ? `${slug}.${row!.updatedAt}` : "";
+  let job = making.get(key);
+  if (!job) {
+    job = render(true)
+      .catch(withoutBrokenPhoto)
+      .then(async (data) => {
+        if (isPublic) await store.saveGenerated(slug, row!.updatedAt, data).catch((e) => console.error(e));
+        else generic = data;
+        return data;
+      })
+      .finally(() => making.delete(key));
+    making.set(key, job);
+  }
+
   try {
-    return new ImageResponse((bangla ? buildPlain : build)(true), { ...size, fonts, emoji: "twemoji", headers: { "Cache-Control": CACHE_FALLBACK } });
+    return png(await job, cacheControl);
   } catch {
-    // emoji CDN unreachable: render without emoji rather than failing the share preview
-    return new ImageResponse((bangla ? buildPlain : build)(false), { ...size, fonts, headers: { "Cache-Control": "public, max-age=300" } });
+    // emoji CDN unreachable: render without emoji rather than failing the share preview (not kept)
+    return png(await render(false), "public, max-age=300");
   }
 }

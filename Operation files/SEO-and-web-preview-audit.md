@@ -100,3 +100,23 @@ Files added or changed for the logo rollout: `lib/brand.tsx`, `app/icon.tsx`, `a
 Decision taken on #1: the preview is pre-rendered in the owner's browser from the real card and stored by the server. Embedding a Bengali font was ruled out because the image generator mis-shapes Bangla vowel signs and conjuncts (tested).
 
 Known limits: profiles saved before this change keep the generated fallback until their owner saves again. On hosts with a read-only or ephemeral disk, `data/previews/` needs the same persistent storage as `data/profiles.json`.
+
+## Second pass (2026-12-27)
+
+Checked on a local production build by reading pages as a link-preview bot does.
+
+| Finding | Fix |
+|---|---|
+| Public card pages had no `<h1>` | A screen-reader and crawler heading with the name and title |
+| Card pages had no `og:site_name` or `twitter:image:alt` (page metadata replaces the layout's) | Added |
+| Home, about and privacy had no `og:url` | Added in the layout |
+| Missing pages declared a canonical address (`/_not-found`, or their own) | New `app/not-found.tsx`; both 404 pages drop the canonical and Open Graph tags |
+| `/favicon.ico` returned 404 | Added, from the logo icon |
+| The home title was Bangla only | Now Bangla and English; about and privacy titles too |
+| `robots.txt` blocked `/create`, so crawlers could not see its `noindex` | Block removed |
+
+Open:
+- Bangla cards without an uploaded preview still get a generic image with no name (the image renderer can't shape Bangla).
+- Decided: public card pages are `noindex`. They stay shareable with full link previews, but search engines are asked not to list them.
+- Real previews on Facebook, WhatsApp and Messenger, and Search Console, need the live site.
+

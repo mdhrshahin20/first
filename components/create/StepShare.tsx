@@ -13,13 +13,14 @@ import type { Profile, Ratio } from "@/lib/schema";
 type Props = {
   model: CardModel; profile: Profile; ratio: Ratio; setRatio: (r: Ratio) => void;
   slug: string | null; dirty: boolean; unfilled: number;
-  onSave: () => Promise<boolean>; onDelete: () => Promise<void>; setVisibility: (v: "public" | "private") => void;
+  onSave: () => Promise<boolean>; onDelete: () => Promise<boolean>; setVisibility: (v: "public" | "private") => void;
 };
 
 export function StepShare({ model, profile, ratio, setRatio, slug, dirty, unfilled, onSave, onDelete, setVisibility }: Props) {
   const { t } = useI18n();
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
+  const [delErr, setDelErr] = useState("");
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState<"" | "png" | "jpeg" | "share">("");
   const genBtn = useRef<HTMLButtonElement>(null);
@@ -52,7 +53,11 @@ export function StepShare({ model, profile, ratio, setRatio, slug, dirty, unfill
     setBusy("");
   }
   async function copy() { if (await copyText(url)) { setCopied(true); setTimeout(() => setCopied(false), 1800); } }
-  async function del() { if (window.confirm(t("share.delete_confirm"))) await onDelete(); }
+  async function del() {
+    if (!window.confirm(t("share.delete_confirm"))) return;
+    setDelErr("");
+    if (!(await onDelete().catch(() => false))) setDelErr(t("share.err_delete"));
+  }
 
   return (
     <div className="space-y-6">
@@ -110,6 +115,7 @@ export function StepShare({ model, profile, ratio, setRatio, slug, dirty, unfill
         </div>
         <p className="text-xs font-medium text-ink/60">{t("share.hidden_note")}</p>
         {slug && <button type="button" className="btn btn-sm btn-ghost !text-tomato" onClick={del}><Trash2 size={15} /> {t("share.delete")}</button>}
+        {slug && delErr && <p role="alert" className="text-sm font-bold text-tomato">{delErr}</p>}
       </div>
     </div>
   );

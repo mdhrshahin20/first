@@ -86,12 +86,15 @@ export function CreateWizard() {
       await fetch(`/api/profiles/${slug}/preview`, { method: "PUT", headers: { "Content-Type": "image/jpeg", "x-edit-token": token }, body: blob });
     } catch { /* keep going */ }
   }
-  async function del() {
-    if (!d.saved) return;
-    await fetch(`/api/profiles/${d.saved.slug}`, { method: "DELETE", headers: { "x-edit-token": d.saved.token } });
+  // keep the token unless the server confirms: without it the owner could never delete the profile
+  async function del(): Promise<boolean> {
+    if (!d.saved) return false;
+    const r = await fetch(`/api/profiles/${d.saved.slug}`, { method: "DELETE", headers: { "x-edit-token": d.saved.token } });
+    if (!r.ok) return false;
     setMine(null);
     clearDraft();
     setD({ ...emptyDraft(), profile: { ...d.profile }, step: 3, maxStep: 3 });
+    return true;
   }
 
   if (!ready) return <div className="grid min-h-dvh place-items-center font-display text-2xl font-extrabold">FIRSTS<span className="text-tomato">.</span></div>;
